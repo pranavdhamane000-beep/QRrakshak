@@ -1,0 +1,32 @@
+{
+  "metadata": {
+    "description": "Offline demo short-link resolution map for QRakshak Module B. Zero live network expansion is performed.",
+    "policy": "Short-link domains NOT present in 'mappings' must be flagged for manual_review and never marked safe."
+  },
+  "shortener_domains": [
+    "bit.ly",
+    "tinyurl.com",
+    "t.co",
+    "goo.gl",
+    "ow.ly",
+    "is.gd",
+    "buff.ly",
+    "rebrand.ly",
+    "shorturl.at",
+    "cutt.ly",
+    "rb.gy",
+    "tiny.cc",
+    "s.id",
+    "bl.ink",
+    "lnkd.in",
+    "u.to"
+  ],
+  "mappings": {
+    "https://bit.ly/qr-demo-sbi-kyc": "http://sbi-kyc-update.xyz/login?verify=account",
+    "https://tinyurl.com/qr-demo-hdfc-refund": "http://hdfcbank.verify-login.example/secure/password-reset",
+    "https://t.co/qr-demo-irctc-refund": "https://irctc-ticket-refund.top/claim/kyc",
+    "https://bit.ly/qr-demo-gov-portal": "https://www.incometax.gov.in/iec/foportal/",
+    "https://tinyurl.com/qr-demo-sbi-home": "https://www.onlinesbi.sbi/sbicollect/icollecthome.htm",
+    "https://shorturl.at/qr-demo-paytm-reward": "http://paytm-cashback-kyc.click/login?otp=verify"
+  }
+}

@@ -1,0 +1,520 @@
+[
+  {
+    "id": "BENIGN-001",
+    "category": "benign",
+    "email_id": "EMAIL001",
+    "user_id": "Asha.Sharma@Example.com",
+    "url": "https://www.wikipedia.org/wiki/QR_code",
+    "expected_risk_level": "LOW",
+    "expected_manual_review": false,
+    "notes": "Standard benign HTTPS informational webpage; also tests user_id lowercasing."
+  },
+  {
+    "id": "BENIGN-002",
+    "category": "benign",
+    "email_id": "EMAIL002",
+    "user_id": "rohit@example.com",
+    "url": "https://www.python.org",
+    "expected_risk_level": "LOW",
+    "expected_manual_review": false,
+    "notes": "Standard benign HTTPS homepage without trailing slash (scores ml=0.0246)."
+  },
+  {
+    "id": "BENIGN-TRAILING-SLASH-001",
+    "category": "benign",
+    "email_id": "EMAIL032",
+    "user_id": "rohit@example.com",
+    "url": "https://www.python.org/",
+    "expected_risk_level_max": "MEDIUM",
+    "expected_rule_score_max": 0,
+    "expected_manual_review": false,
+    "notes": "Same homepage WITH trailing slash; documents PhiUSIIL has_slash_rate=0.0000 bias (0.0246 -> 0.7953 ML jump; rule_score stays 0)."
+  },
+  {
+    "id": "BENIGN-DEEPPATH-001",
+    "category": "benign",
+    "email_id": "EMAIL031",
+    "user_id": "rohit@example.com",
+    "url": "https://docs.python.org/3/library/ipaddress.html",
+    "expected_risk_level_max": "MEDIUM",
+    "expected_rule_score_max": 0,
+    "expected_manual_review": false,
+    "notes": "Deep-path non-www HTTPS docs URL; rule engine must stay 0. Demonstrates known PhiUSIIL non-www/path ML bias without escalating to HIGH."
+  },
+  {
+    "id": "OFFICIAL-BRAND-001",
+    "category": "legitimate_indian_brand",
+    "email_id": "EMAIL003",
+    "user_id": "asha@example.com",
+    "url": "https://retail.onlinesbi.sbi/retail/login.htm",
+    "expected_risk_level_max": "MEDIUM",
+    "expected_brand_impersonation": false,
+    "notes": "Official SBI subdomain containing 'login' keyword; must NEVER trigger brand impersonation."
+  },
+  {
+    "id": "OFFICIAL-BRAND-002",
+    "category": "legitimate_indian_brand",
+    "email_id": "EMAIL004",
+    "user_id": "priya@example.com",
+    "url": "https://www.hdfcbank.com/personal/ways-to-bank/online-banking/netbanking",
+    "expected_risk_level": "LOW",
+    "expected_brand_impersonation": false,
+    "notes": "Official HDFC Bank URL; verified official domain guardrail keeps risk LOW while preserving raw ml_probability."
+  },
+  {
+    "id": "OFFICIAL-BRAND-003",
+    "category": "legitimate_indian_brand",
+    "email_id": "EMAIL005",
+    "user_id": "vikram@example.com",
+    "url": "https://eportal.incometax.gov.in/iec/foservices/",
+    "expected_risk_level": "LOW",
+    "expected_brand_impersonation": false,
+    "notes": "Official Income Tax India e-Filing subdomain; verified official domain guardrail keeps risk LOW while preserving raw ml_probability."
+  },
+  {
+    "id": "OFFICIAL-BRAND-004",
+    "category": "legitimate_indian_brand",
+    "email_id": "EMAIL006",
+    "user_id": "neha@example.com",
+    "url": "https://www.irctc.co.in/nget/train-search",
+    "expected_risk_level": "LOW",
+    "expected_brand_impersonation": false,
+    "notes": "Official IRCTC portal."
+  },
+  {
+    "id": "OFFICIAL-BRAND-005",
+    "category": "legitimate_indian_brand",
+    "email_id": "EMAIL007",
+    "user_id": "arjun@example.com",
+    "url": "https://www.npci.org.in/what-we-do/upi/product-overview",
+    "expected_risk_level": "LOW",
+    "expected_brand_impersonation": false,
+    "notes": "Official NPCI domain."
+  },
+  {
+    "id": "BRAND-IMPERSONATION-001",
+    "category": "indian_brand_lookalike",
+    "email_id": "EMAIL008",
+    "user_id": "Asha@Example.com",
+    "url": "http://sbi-kyc-update.xyz/login?verify=pan",
+    "expected_risk_level": "HIGH",
+    "expected_brand_impersonation": true,
+    "notes": "Brand name 'sbi' abused on suspicious .xyz TLD with HTTP and KYC/login keywords."
+  },
+  {
+    "id": "BRAND-IMPERSONATION-002",
+    "category": "indian_brand_lookalike",
+    "email_id": "EMAIL009",
+    "user_id": "ravi@example.com",
+    "url": "http://hdfcbank.verify-login.example/secure/password",
+    "expected_risk_level": "HIGH",
+    "expected_brand_impersonation": true,
+    "notes": "Brand name 'hdfcbank' abused inside subdomain of attacker-controlled domain."
+  },
+  {
+    "id": "BRAND-IMPERSONATION-003",
+    "category": "indian_brand_lookalike",
+    "email_id": "EMAIL010",
+    "user_id": "meera@example.com",
+    "url": "https://www.hdffcbank.com/kyc/update",
+    "expected_risk_level": "HIGH",
+    "expected_brand_impersonation": true,
+    "notes": "Typosquatting edit-distance 1 lookalike of hdfcbank.com."
+  },
+  {
+    "id": "BRAND-IMPERSONATION-004",
+    "category": "indian_brand_lookalike",
+    "email_id": "EMAIL011",
+    "user_id": "karan@example.com",
+    "url": "https://ic1cibank-secure.top/account/verify",
+    "expected_risk_level": "HIGH",
+    "expected_brand_impersonation": true,
+    "notes": "Homoglyph / digit-substituted lookalike ('ic1cibank') of ICICI Bank on suspicious TLD."
+  },
+  {
+    "id": "BRAND-IMPERSONATION-005",
+    "category": "indian_brand_lookalike",
+    "email_id": "EMAIL012",
+    "user_id": "sonia@example.com",
+    "url": "https://incometax-gov-refund.info/portal/claim-tax",
+    "expected_risk_level": "HIGH",
+    "expected_brand_impersonation": true,
+    "notes": "Income Tax India impersonation with deceptive gov-refund domain."
+  },
+  {
+    "id": "BRAND-IMPERSONATION-006",
+    "category": "indian_brand_lookalike",
+    "email_id": "EMAIL013",
+    "user_id": "deepak@example.com",
+    "url": "https://paytm-kyc.click/wallet/login",
+    "expected_risk_level": "HIGH",
+    "expected_brand_impersonation": true,
+    "notes": "Paytm brand abuse with KYC keyword and suspicious TLD."
+  },
+  {
+    "id": "IPV4-BENIGN-001",
+    "category": "ipv4_benign",
+    "email_id": "EMAIL014",
+    "user_id": "admin@example.com",
+    "url": "https://192.0.2.10/status",
+    "expected_risk_level_max": "MEDIUM",
+    "expected_ip_host": true,
+    "notes": "HTTPS IPv4 host with benign path and standard port; IP alone must NOT force HIGH risk."
+  },
+  {
+    "id": "IPV4-SUSPICIOUS-001",
+    "category": "ipv4_suspicious",
+    "email_id": "EMAIL015",
+    "user_id": "asha@example.com",
+    "url": "http://198.51.100.42:8080/secure/login/verify-password",
+    "expected_risk_level": "HIGH",
+    "expected_ip_host": true,
+    "notes": "IPv4 combined with HTTP, unusual port 8080, and credential path escalates to HIGH."
+  },
+  {
+    "id": "IPV6-BENIGN-001",
+    "category": "ipv6_benign",
+    "email_id": "EMAIL016",
+    "user_id": "ops@example.com",
+    "url": "https://[2001:db8::1]/health",
+    "expected_risk_level_max": "MEDIUM",
+    "expected_ip_host": true,
+    "notes": "HTTPS IPv6 host with benign path and standard port; IP alone must NOT force HIGH risk."
+  },
+  {
+    "id": "IPV6-SUSPICIOUS-001",
+    "category": "ipv6_suspicious",
+    "email_id": "EMAIL017",
+    "user_id": "ops@example.com",
+    "url": "http://[2001:db8::bad]:8443/account/kyc/login",
+    "expected_risk_level": "HIGH",
+    "expected_ip_host": true,
+    "notes": "IPv6 combined with HTTP, unusual port 8443, and credential/KYC keywords escalates to HIGH."
+  },
+  {
+    "id": "SHORTLINK-KNOWN-PHISH-001",
+    "category": "known_shortlink",
+    "email_id": "EMAIL018",
+    "user_id": "asha@example.com",
+    "url": "https://bit.ly/qr-demo-sbi-kyc",
+    "expected_resolved_url": "http://sbi-kyc-update.xyz/login?verify=account",
+    "expected_risk_level": "HIGH",
+    "expected_manual_review": false,
+    "notes": "Known offline short link resolving locally to SBI phishing lure."
+  },
+  {
+    "id": "SHORTLINK-KNOWN-BENIGN-001",
+    "category": "known_shortlink",
+    "email_id": "EMAIL019",
+    "user_id": "asha@example.com",
+    "url": "https://bit.ly/qr-demo-gov-portal",
+    "expected_resolved_url": "https://www.incometax.gov.in/iec/foportal/",
+    "expected_risk_level": "LOW",
+    "expected_manual_review": false,
+    "notes": "Known offline short link resolving locally to official Income Tax portal."
+  },
+  {
+    "id": "SHORTLINK-UNKNOWN-001",
+    "category": "unknown_shortlink",
+    "email_id": "EMAIL020",
+    "user_id": "asha@example.com",
+    "url": "https://bit.ly/unmapped-mystery-qr-999",
+    "expected_manual_review": true,
+    "expected_risk_level_min": "MEDIUM",
+    "notes": "Unknown short link MUST flag manual_review and NEVER be marked LOW/safe."
+  },
+  {
+    "id": "SHORTLINK-UNKNOWN-002",
+    "category": "unknown_shortlink",
+    "email_id": "EMAIL021",
+    "user_id": "rohan@example.com",
+    "url": "https://tinyurl.com/unknown-promo-link-xyz",
+    "expected_manual_review": true,
+    "expected_risk_level_min": "MEDIUM",
+    "notes": "Second unknown shortener domain to confirm offline manual review guardrail."
+  },
+  {
+    "id": "CREDENTIAL-KEYWORDS-001",
+    "category": "credential_keywords",
+    "email_id": "EMAIL022",
+    "user_id": "nisha@example.com",
+    "url": "http://portal-auth-check.example/secure/login/verify-password-update",
+    "expected_risk_level_min": "MEDIUM",
+    "notes": "Multiple credential keywords over plain HTTP."
+  },
+  {
+    "id": "PHISHING-STRUCTURAL-001",
+    "category": "phishing",
+    "email_id": "EMAIL023",
+    "user_id": "sanjay@example.com",
+    "url": "https://trusted-bank.example@evil-collector.tk/auth/login?next=verify",
+    "expected_risk_level": "HIGH",
+    "notes": "Contains '@' userinfo obfuscation trick, suspicious TLD (.tk), and credential keywords."
+  },
+  {
+    "id": "PUNYCODE-001",
+    "category": "phishing",
+    "email_id": "EMAIL024",
+    "user_id": "kavita@example.com",
+    "url": "https://xn--pypal-4ve.com/login/verify",
+    "expected_risk_level_min": "MEDIUM",
+    "notes": "Internationalized punycode domain combined with credential keywords."
+  },
+  {
+    "id": "EXCESSIVE-SUBDOMAINS-001",
+    "category": "phishing",
+    "email_id": "EMAIL025",
+    "user_id": "amit@example.com",
+    "url": "http://secure.login.verify.account.update.bank-alert.xyz/session/reset-password?token=abcdef1234567890abcdef1234567890abcdef",
+    "expected_risk_level": "HIGH",
+    "notes": "Excessive subdomain depth, long URL, plain HTTP, suspicious TLD, credential keywords."
+  },
+  {
+    "id": "MALFORMED-EMPTY-001",
+    "category": "malformed",
+    "email_id": "EMAIL026",
+    "user_id": "asha@example.com",
+    "url": "",
+    "expected_error": true,
+    "expected_ml_probability": null,
+    "notes": "Empty string URL must return controlled error object with ml_probability: null."
+  },
+  {
+    "id": "MALFORMED-WHITESPACE-002",
+    "category": "malformed",
+    "email_id": "EMAIL027",
+    "user_id": "asha@example.com",
+    "url": "   \t\n  ",
+    "expected_error": true,
+    "expected_ml_probability": null,
+    "notes": "Whitespace-only URL must return controlled error object with ml_probability: null."
+  },
+  {
+    "id": "MALFORMED-NO-HOST-003",
+    "category": "malformed",
+    "email_id": "EMAIL028",
+    "user_id": "asha@example.com",
+    "url": "http://",
+    "expected_error": true,
+    "expected_ml_probability": null,
+    "notes": "Missing host must return controlled error object."
+  },
+  {
+    "id": "MALFORMED-SCHEME-004",
+    "category": "malformed",
+    "email_id": "EMAIL029",
+    "user_id": "asha@example.com",
+    "url": "javascript:alert(1)",
+    "expected_error": true,
+    "expected_ml_probability": null,
+    "notes": "Non-HTTP(S) scheme must return controlled error object."
+  },
+  {
+    "id": "MALFORMED-NOT-URL-005",
+    "category": "malformed",
+    "email_id": "EMAIL030",
+    "user_id": "asha@example.com",
+    "url": "not a valid url at all",
+    "expected_error": true,
+    "expected_ml_probability": null,
+    "notes": "Plain text without scheme/host must return controlled error object."
+  },
+  {
+    "id": "HARDNEG-001",
+    "category": "hard_negative_deep_path",
+    "email_id": "EMAIL101",
+    "user_id": "dev@example.com",
+    "url": "https://docs.python.org/3/library/ipaddress.html",
+    "expected_risk_level_max": "MEDIUM",
+    "expected_rule_score_max": 0,
+    "expected_manual_review": false,
+    "notes": "Non-www subdomain with deep docs path and .html extension."
+  },
+  {
+    "id": "HARDNEG-002",
+    "category": "hard_negative_deep_path",
+    "email_id": "EMAIL102",
+    "user_id": "dev@example.com",
+    "url": "https://github.com/scikit-learn/scikit-learn/blob/main/README.rst",
+    "expected_risk_level_max": "MEDIUM",
+    "expected_rule_score_max": 0,
+    "expected_manual_review": false,
+    "notes": "Deep GitHub repository file path without www."
+  },
+  {
+    "id": "HARDNEG-003",
+    "category": "hard_negative_deep_path",
+    "email_id": "EMAIL103",
+    "user_id": "asha@example.com",
+    "url": "https://en.wikipedia.org/wiki/Multi-factor_authentication",
+    "expected_risk_level_max": "MEDIUM",
+    "expected_rule_score_max": 0,
+    "expected_manual_review": false,
+    "notes": "Language subdomain (en.) with hyphenated article path."
+  },
+  {
+    "id": "HARDNEG-004",
+    "category": "hard_negative_deep_path",
+    "email_id": "EMAIL104",
+    "user_id": "dev@example.com",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Status",
+    "expected_risk_level_max": "MEDIUM",
+    "expected_rule_score_max": 0,
+    "expected_manual_review": false,
+    "notes": "Non-www developer documentation with multi-segment path."
+  },
+  {
+    "id": "HARDNEG-005",
+    "category": "hard_negative_deep_path",
+    "email_id": "EMAIL105",
+    "user_id": "researcher@example.com",
+    "url": "https://arxiv.org/abs/2305.12345",
+    "expected_risk_level_max": "MEDIUM",
+    "expected_rule_score_max": 0,
+    "expected_manual_review": false,
+    "notes": "Academic preprint URL without www."
+  },
+  {
+    "id": "HARDNEG-006",
+    "category": "hard_negative_deep_path",
+    "email_id": "EMAIL106",
+    "user_id": "dev@example.com",
+    "url": "https://stackoverflow.com/questions/123456/python-tfidf-example",
+    "expected_risk_level_max": "MEDIUM",
+    "expected_rule_score_max": 0,
+    "expected_manual_review": false,
+    "notes": "Q&A deep path with numeric ID and hyphenated slug."
+  },
+  {
+    "id": "HARDNEG-007",
+    "category": "hard_negative_deep_path",
+    "email_id": "EMAIL107",
+    "user_id": "cloud@example.com",
+    "url": "https://cloud.google.com/docs/security/overview?hl=en",
+    "expected_risk_level_max": "MEDIUM",
+    "expected_rule_score_max": 15,
+    "expected_manual_review": false,
+    "notes": "Cloud documentation with subdomain, deep path, and query param ('security' keyword triggers mild rule weight 12)."
+  },
+  {
+    "id": "HARDNEG-008",
+    "category": "hard_negative_deep_path",
+    "email_id": "EMAIL108",
+    "user_id": "asha@example.com",
+    "url": "https://incometaxindia.gov.in/pages/downloads/income-tax-return.aspx",
+    "expected_risk_level_max": "LOW",
+    "expected_rule_score_max": 0,
+    "expected_manual_review": false,
+    "notes": "Deep-path official Income Tax India government download page."
+  },
+  {
+    "id": "HARDNEG-009",
+    "category": "hard_negative_deep_path",
+    "email_id": "EMAIL109",
+    "user_id": "asha@example.com",
+    "url": "https://rbi.org.in/Scripts/BS_PressReleaseDisplay.aspx?prid=50000",
+    "expected_risk_level_max": "MEDIUM",
+    "expected_rule_score_max": 0,
+    "expected_manual_review": false,
+    "notes": "Official RBI press release with .aspx path and query string."
+  },
+  {
+    "id": "HARDNEG-010",
+    "category": "hard_negative_deep_path",
+    "email_id": "EMAIL110",
+    "user_id": "dev@example.com",
+    "url": "https://pypi.org/project/scikit-learn/1.5.0/",
+    "expected_risk_level_max": "MEDIUM",
+    "expected_rule_score_max": 0,
+    "expected_manual_review": false,
+    "notes": "Package index URL with versioned deep path."
+  },
+  {
+    "id": "HARDNEG-011",
+    "category": "hard_negative_deep_path",
+    "email_id": "EMAIL111",
+    "user_id": "dev@example.com",
+    "url": "https://scikit-learn.org/stable/modules/feature_extraction.html#text-feature-extraction",
+    "expected_risk_level_max": "MEDIUM",
+    "expected_rule_score_max": 10,
+    "expected_manual_review": false,
+    "notes": "Documentation URL with deep path, .html extension, and URL fragment."
+  },
+  {
+    "id": "HARDNEG-012",
+    "category": "hard_negative_deep_path",
+    "email_id": "EMAIL112",
+    "user_id": "student@example.com",
+    "url": "https://ncert.nic.in/textbook.php?jemh1=1-15",
+    "expected_risk_level_max": "LOW",
+    "expected_rule_score_max": 0,
+    "expected_manual_review": false,
+    "notes": "Official Indian government NCERT page with .php extension and query param."
+  },
+  {
+    "id": "HARDNEG-013",
+    "category": "hard_negative_deep_path",
+    "email_id": "EMAIL113",
+    "user_id": "citizen@example.com",
+    "url": "https://www.sebi.gov.in/legal/circulars/jul-2024/circular-on-cybersecurity.html",
+    "expected_risk_level_max": "LOW",
+    "expected_rule_score_max": 10,
+    "expected_manual_review": false,
+    "notes": "Official SEBI government circular with deep path and .html extension."
+  },
+  {
+    "id": "HARDNEG-014",
+    "category": "hard_negative_deep_path",
+    "email_id": "EMAIL114",
+    "user_id": "citizen@example.com",
+    "url": "https://www.isro.gov.in/missions/chandrayaan-3/overview",
+    "expected_risk_level_max": "LOW",
+    "expected_rule_score_max": 0,
+    "expected_manual_review": false,
+    "notes": "Official ISRO mission overview deep-path URL."
+  },
+  {
+    "id": "HARDNEG-015",
+    "category": "hard_negative_deep_path",
+    "email_id": "EMAIL115",
+    "user_id": "citizen@example.com",
+    "url": "https://digilocker.gov.in/web/home/services",
+    "expected_risk_level_max": "LOW",
+    "expected_rule_score_max": 0,
+    "expected_manual_review": false,
+    "notes": "Official DigiLocker government portal deep-path URL."
+  },
+  {
+    "id": "HARDNEG-016",
+    "category": "hard_negative_deep_path",
+    "email_id": "EMAIL116",
+    "user_id": "analyst@example.com",
+    "url": "https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.html?highlight=dataframe",
+    "expected_risk_level_max": "MEDIUM",
+    "expected_rule_score_max": 10,
+    "expected_manual_review": false,
+    "notes": "Deep API reference docs with subdomain, dots in path, and query string."
+  },
+  {
+    "id": "HARDNEG-017",
+    "category": "hard_negative_deep_path",
+    "email_id": "EMAIL117",
+    "user_id": "citizen@example.com",
+    "url": "https://www.mygov.in/campaigns/cyber-swachhta-kendra/",
+    "expected_risk_level_max": "LOW",
+    "expected_rule_score_max": 0,
+    "expected_manual_review": false,
+    "notes": "Official MyGov India campaign page with nested path."
+  },
+  {
+    "id": "HARDNEG-018",
+    "category": "hard_negative_deep_path",
+    "email_id": "EMAIL118",
+    "user_id": "analyst@example.com",
+    "url": "https://archive.ics.uci.edu/dataset/967/phiusiil+phishing+url+website",
+    "expected_risk_level_max": "MEDIUM",
+    "expected_rule_score_max": 0,
+    "expected_manual_review": false,
+    "notes": "UCI ML Repository dataset page with non-www subdomain and plus-encoded path."
+  }
+]

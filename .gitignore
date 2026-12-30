@@ -1,0 +1,29 @@
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Python cache & test artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Raw datasets & archives (do not commit large training files)
+*.csv
+*.zip
+*.tar.gz
+*.tgz
+*.parquet
+
+# OS & IDE clutter
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Local secrets / env files
+.env
+.env.*

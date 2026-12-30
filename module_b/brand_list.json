@@ -1,0 +1,135 @@
+{
+  "metadata": {
+    "description": "Curated offline registry of verified official domains for major Indian banking, payments, transit, and government institutions.",
+    "last_updated": "2026-12-30",
+    "notes": "All matching uses offline tldextract registered-domain comparison (suffix_list_urls=()). Subdomains under a listed official_domain are treated as legitimate only when their registered domain matches exactly."
+  },
+  "brands": [
+    {
+      "name": "State Bank of India (SBI)",
+      "key": "sbi",
+      "aliases": ["sbi", "onlinesbi", "statebankofindia", "sbicard", "yonosbi"],
+      "official_domains": ["sbi.co.in", "onlinesbi.sbi", "onlinesbi.com", "sbicard.com", "sbi.bank.in"],
+      "category": "banking"
+    },
+    {
+      "name": "HDFC Bank",
+      "key": "hdfc",
+      "aliases": ["hdfc", "hdfcbank"],
+      "official_domains": ["hdfcbank.com", "hdfcbank.net", "hdfc.com", "hdfcbank.bank.in"],
+      "category": "banking"
+    },
+    {
+      "name": "ICICI Bank",
+      "key": "icici",
+      "aliases": ["icici", "icicibank"],
+      "official_domains": ["icicibank.com", "icicibank.co.in", "icicibank.bank.in"],
+      "category": "banking"
+    },
+    {
+      "name": "Axis Bank",
+      "key": "axis",
+      "aliases": ["axisbank", "axis"],
+      "official_domains": ["axisbank.com", "axisbank.co.in", "axis.bank.in"],
+      "category": "banking"
+    },
+    {
+      "name": "Kotak Mahindra Bank",
+      "key": "kotak",
+      "aliases": ["kotak", "kotakbank", "kotakmahindra"],
+      "official_domains": ["kotak.com", "kotakbank.com", "kotak.bank.in"],
+      "category": "banking"
+    },
+    {
+      "name": "Punjab National Bank (PNB)",
+      "key": "pnb",
+      "aliases": ["pnbindia", "netpnb", "pnb"],
+      "official_domains": ["pnbindia.in", "netpnb.com", "pnb.bank.in"],
+      "category": "banking"
+    },
+    {
+      "name": "Bank of Baroda",
+      "key": "bob",
+      "aliases": ["bankofbaroda", "bobworld"],
+      "official_domains": ["bankofbaroda.in", "bankofbaroda.com", "bankofbaroda.bank.in"],
+      "category": "banking"
+    },
+    {
+      "name": "Canara Bank",
+      "key": "canara",
+      "aliases": ["canarabank"],
+      "official_domains": ["canarabank.com", "canarabank.in", "canarabank.bank.in"],
+      "category": "banking"
+    },
+    {
+      "name": "Paytm",
+      "key": "paytm",
+      "aliases": ["paytm", "paytmmall", "paytmpayments"],
+      "official_domains": ["paytm.com", "paytmpayments.com", "paytmmall.com", "paytmbank.com"],
+      "category": "payments"
+    },
+    {
+      "name": "PhonePe",
+      "key": "phonepe",
+      "aliases": ["phonepe"],
+      "official_domains": ["phonepe.com"],
+      "category": "payments"
+    },
+    {
+      "name": "NPCI / BHIM UPI",
+      "key": "npci",
+      "aliases": ["npci", "bhimupi", "rupay"],
+      "official_domains": ["npci.org.in", "bhimupi.org.in", "rupay.co.in"],
+      "category": "payments"
+    },
+    {
+      "name": "Income Tax India",
+      "key": "incometax",
+      "aliases": ["incometax", "incometaxindia", "incometaxindiaefiling"],
+      "official_domains": ["incometax.gov.in", "incometaxindia.gov.in", "incometaxindiaefiling.gov.in", "tin-nsdl.com"],
+      "category": "government"
+    },
+    {
+      "name": "GST Portal",
+      "key": "gst",
+      "aliases": ["gstgov", "gstportal", "einvoice"],
+      "official_domains": ["gst.gov.in", "gstn.org.in", "einvoice1.gst.gov.in"],
+      "category": "government"
+    },
+    {
+      "name": "National Informatics Centre (NIC / Gov.in)",
+      "key": "gov_nic",
+      "aliases": ["parivahan", "mygov", "india-gov", "digilocker"],
+      "official_domains": ["nic.in", "gov.in", "mygov.in", "india.gov.in", "parivahan.gov.in", "digilocker.gov.in"],
+      "category": "government"
+    },
+    {
+      "name": "UIDAI / Aadhaar",
+      "key": "uidai",
+      "aliases": ["uidai", "aadhaar", "aadhar", "myaadhaar"],
+      "official_domains": ["uidai.gov.in", "myaadhaar.uidai.gov.in"],
+      "category": "government"
+    },
+    {
+      "name": "EPFO",
+      "key": "epfo",
+      "aliases": ["epfindia", "epfo"],
+      "official_domains": ["epfindia.gov.in", "unifiedportal-mem.epfindia.gov.in"],
+      "category": "government"
+    },
+    {
+      "name": "IRCTC",
+      "key": "irctc",
+      "aliases": ["irctc", "indianrail"],
+      "official_domains": ["irctc.co.in", "indianrail.gov.in", "indianrailways.gov.in"],
+      "category": "transit"
+    },
+    {
+      "name": "India Post",
+      "key": "indiapost",
+      "aliases": ["indiapost", "ippbonline"],
+      "official_domains": ["indiapost.gov.in", "ippbonline.com"],
+      "category": "government"
+    }
+  ]
+}
