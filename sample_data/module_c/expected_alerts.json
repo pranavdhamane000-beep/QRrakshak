@@ -1,0 +1,127 @@
+{
+  "login_scenarios": [
+    {
+      "scenario_id": "SCEN_NORM_01",
+      "expected_signals": [],
+      "expected_alert_status": "NO LOGIN ALERT",
+      "expected_baseline_status": "sufficient",
+      "expected_review_flags": []
+    },
+    {
+      "scenario_id": "SCEN_DEV_01",
+      "expected_signals": ["New device"],
+      "expected_alert_status": "NO LOGIN ALERT",
+      "expected_baseline_status": "sufficient",
+      "expected_review_flags": []
+    },
+    {
+      "scenario_id": "SCEN_HR_01",
+      "expected_signals": ["Unusual login hour"],
+      "expected_alert_status": "NO LOGIN ALERT",
+      "expected_baseline_status": "sufficient",
+      "expected_review_flags": []
+    },
+    {
+      "scenario_id": "SCEN_MFA_01",
+      "expected_signals": ["Repeated MFA attempts"],
+      "expected_alert_status": "NO LOGIN ALERT",
+      "expected_baseline_status": "sufficient",
+      "expected_review_flags": []
+    },
+    {
+      "scenario_id": "SCEN_IT_01",
+      "expected_signals": ["New device", "Impossible travel"],
+      "expected_alert_status": "LOGIN ALERT",
+      "expected_baseline_status": "sufficient",
+      "expected_review_flags": []
+    },
+    {
+      "scenario_id": "SCEN_ALL_01",
+      "expected_signals": [
+        "New device",
+        "Unusual login hour",
+        "Repeated MFA attempts",
+        "Impossible travel"
+      ],
+      "expected_alert_status": "LOGIN ALERT",
+      "expected_baseline_status": "sufficient",
+      "expected_review_flags": []
+    },
+    {
+      "scenario_id": "SCEN_INSUFF_01",
+      "expected_signals": [],
+      "expected_alert_status": "NO LOGIN ALERT",
+      "expected_baseline_status": "insufficient_baseline",
+      "expected_review_flags": ["insufficient_baseline"]
+    },
+    {
+      "scenario_id": "SCEN_MISSING_COORDS",
+      "expected_signals": [],
+      "expected_alert_status": "NO LOGIN ALERT",
+      "expected_baseline_status": "sufficient",
+      "expected_review_flags": []
+    },
+    {
+      "scenario_id": "SCEN_MISSING_TS",
+      "expected_signals": [],
+      "expected_alert_status": "NO LOGIN ALERT",
+      "expected_baseline_status": "sufficient",
+      "expected_review_flags": ["timezone_ambiguity_review"]
+    },
+    {
+      "scenario_id": "SCEN_INVALID_FIELDS",
+      "expected_signals": [],
+      "expected_alert_status": "NO LOGIN ALERT",
+      "expected_baseline_status": "sufficient",
+      "expected_review_flags": ["timezone_ambiguity_review"]
+    },
+    {
+      "scenario_id": "SCEN_VPN_SIM_01",
+      "expected_signals": ["Unusual login hour", "Impossible travel"],
+      "expected_alert_status": "LOGIN ALERT",
+      "expected_baseline_status": "sufficient",
+      "expected_review_flags": ["vpn_location_change_review"]
+    },
+    {
+      "scenario_id": "SCEN_CORR_71H",
+      "expected_signals": ["New device", "Unusual login hour", "Repeated MFA attempts"],
+      "expected_alert_status": "LOGIN ALERT",
+      "expected_baseline_status": "sufficient",
+      "expected_review_flags": []
+    },
+    {
+      "scenario_id": "SCEN_CORR_72H",
+      "expected_signals": ["New device", "Repeated MFA attempts"],
+      "expected_alert_status": "LOGIN ALERT",
+      "expected_baseline_status": "sufficient",
+      "expected_review_flags": []
+    },
+    {
+      "scenario_id": "SCEN_CORR_73H",
+      "expected_signals": ["New device", "Repeated MFA attempts"],
+      "expected_alert_status": "LOGIN ALERT",
+      "expected_baseline_status": "sufficient",
+      "expected_review_flags": []
+    }
+  ],
+  "expected_analytics": {
+    "total_incidents": 14,
+    "incidents_by_date": {
+      "2026-12-29": 3,
+      "2026-12-30": 6,
+      "2026-12-31": 3,
+      "unknown_date": 2
+    },
+    "incidents_by_severity": {
+      "LOGIN ALERT": 6,
+      "NO LOGIN ALERT": 8
+    },
+    "incidents_by_signal_type": {
+      "New device": 6,
+      "Unusual login hour": 4,
+      "Repeated MFA attempts": 5,
+      "Impossible travel": 3,
+      "unspecified": 5
+    }
+  }
+}

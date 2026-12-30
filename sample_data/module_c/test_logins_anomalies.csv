@@ -1,0 +1,15 @@
+login_id,user_id,timestamp,latitude,longitude,device_id,ip_address,mfa_attempts,is_vpn,notes
+SCEN_NORM_01,asha@example.com,2026-12-30T09:00:00Z,18.5204,73.8567,DEVICE001,192.168.1.10,1,False,Normal login matching baseline
+SCEN_DEV_01,asha@example.com,2026-12-30T09:00:00Z,18.5204,73.8567,DEVICE999,192.168.1.10,1,False,New device only
+SCEN_HR_01,asha@example.com,2026-12-30T03:00:00Z,18.5204,73.8567,DEVICE001,192.168.1.10,1,False,Unusual login hour only
+SCEN_MFA_01,asha@example.com,2026-12-30T09:00:00Z,18.5204,73.8567,DEVICE001,192.168.1.10,4,False,Repeated MFA attempts only
+SCEN_IT_01,asha@example.com,2026-12-29T10:30:00Z,28.6139,77.2090,DEVICE999,203.0.113.50,1,False,Impossible travel plus new device
+SCEN_ALL_01,asha@example.com,2026-12-29T11:00:00Z,28.6139,77.2090,DEVICE999,203.0.113.51,5,False,All four anomaly signals
+SCEN_INSUFF_01,rahul@example.com,2026-12-30T03:00:00Z,19.0760,72.8777,DEVICE999,192.0.2.10,1,False,Insufficient baseline history
+SCEN_MISSING_COORDS,asha@example.com,2026-12-30T09:00:00Z,,,DEVICE001,192.168.1.10,1,False,Missing latitude and longitude
+SCEN_MISSING_TS,asha@example.com,,18.5204,73.8567,DEVICE001,192.168.1.10,1,False,Missing timestamp
+SCEN_INVALID_FIELDS,asha@example.com,not-a-timestamp,bad_lat,999.0,DEVICE001,192.168.1.10,bad_mfa,False,Invalid timestamp coordinates and MFA
+SCEN_VPN_SIM_01,asha@example.com,2026-12-29T11:00:00Z,28.6139,77.2090,DEVICE001,203.0.113.77,1,True,Simulated VPN-related review information
+SCEN_CORR_71H,asha@example.com,2026-12-31T08:00:00Z,28.6139,77.2090,DEVICE999,203.0.113.80,3,False,71-hour correlation boundary alert
+SCEN_CORR_72H,asha@example.com,2026-12-31T09:00:00Z,28.6139,77.2090,DEVICE999,203.0.113.81,3,False,72-hour correlation boundary alert
+SCEN_CORR_73H,asha@example.com,2026-12-31T10:00:00Z,28.6139,77.2090,DEVICE999,203.0.113.82,3,False,73-hour outside correlation window alert

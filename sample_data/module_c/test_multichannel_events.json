@@ -1,0 +1,36 @@
+{
+  "qr_events": [
+    {
+      "event_id": "QR_SYN_01",
+      "user_id": "asha@example.com",
+      "timestamp": "2026-12-28T09:30:00Z",
+      "risk_level": "HIGH",
+      "qr_metadata": {
+        "source": "synthetic_poster_fixture",
+        "decoded_label": "synthetic-login-portal.example"
+      }
+    }
+  ],
+  "url_events": [
+    {
+      "event_id": "URL_SYN_01",
+      "user_id": "asha@example.com",
+      "timestamp": "2026-12-28T10:15:00Z",
+      "risk_level": "HIGH",
+      "url_metadata": {
+        "target_placeholder": "https://login-check.example/synthetic",
+        "category": "synthetic_credential_harvesting"
+      }
+    },
+    {
+      "event_id": "URL_SYN_MISSING_TS",
+      "user_id": "asha@example.com",
+      "timestamp": null,
+      "risk_level": "MEDIUM",
+      "url_metadata": {
+        "target_placeholder": "https://redirect.example/synthetic",
+        "category": "synthetic_missing_timestamp_fixture"
+      }
+    }
+  ]
+}

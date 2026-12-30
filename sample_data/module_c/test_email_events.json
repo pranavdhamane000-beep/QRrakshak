@@ -1,0 +1,35 @@
+[
+  {
+    "event_id": "EMAIL_HIGH_01",
+    "user_id": "asha@example.com",
+    "timestamp": "2026-12-28T09:00:00Z",
+    "risk": "HIGH",
+    "indicators": ["Synthetic urgent password reset lure"],
+    "evidence": {
+      "subject": "[SYNTHETIC] Action Required: Verify Account",
+      "sender_domain": "security-notice.example"
+    }
+  },
+  {
+    "event_id": "EMAIL_MED_01",
+    "user_id": "asha@example.com",
+    "timestamp": "2026-12-28T11:00:00Z",
+    "risk": "MEDIUM",
+    "indicators": ["Synthetic external newsletter link"],
+    "evidence": {
+      "subject": "[SYNTHETIC] Weekly Digest",
+      "sender_domain": "news.example"
+    }
+  },
+  {
+    "event_id": "EMAIL_OTHER_USER",
+    "user_id": "rahul@example.com",
+    "timestamp": "2026-12-28T09:00:00Z",
+    "risk": "HIGH",
+    "indicators": ["Synthetic invoice attachment lure"],
+    "evidence": {
+      "subject": "[SYNTHETIC] Invoice Overdue",
+      "sender_domain": "billing.example"
+    }
+  }
+]
