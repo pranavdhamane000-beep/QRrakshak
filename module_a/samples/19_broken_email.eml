@@ -1,0 +1,14 @@
+To: asha@demo.example
+Date: Tue, 29 Dec 2026 10:00:00 +0530
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="cut"
+
+--cut
+Content-Type: text/plain
+
+See http://broken.example/x
+--cut
+Content-Type: image/png
+Content-Transfer-Encoding: base64
+
+@@@@not an image
