@@ -62,6 +62,10 @@ SUSPICIOUS_TLDS = frozenset(
         "cam",
         "cyou",
         "live",
+        "site",
+        "online",
+        "store",
+        "one",
     }
 )
 
@@ -75,6 +79,7 @@ CREDENTIAL_KEYWORDS = frozenset(
         "verification",
         "kyc",
         "update",
+        "upgrade",
         "secure",
         "security",
         "password",
@@ -174,6 +179,39 @@ GENERIC_PRIMARY_LABELS = frozenset(
 
 # Multi-label public suffixes introduced after bundled PSL snapshots (e.g., RBI .bank.in)
 EXTRA_PUBLIC_SUFFIXES = ("bank.in", "fin.in", "gov.in", "nic.in", "co.in", "org.in")
+
+# Non-government hostname lure tokens (flagged only on non-.gov/.gov.in/.nic.in domains)
+GOV_LURE_EXACT_TOKENS = frozenset({"modgov", "govt", "ingov", "govindia", "incometax"})
+GOV_LURE_COMPOUND_FRAGMENTS = ("modgov", "govindia")
+
+# High-abuse free-hosting parent domains (flagged only when paired with a suspicious subdomain)
+FREE_HOST_DOMAINS = frozenset(
+    {
+        "myartsonline.com",
+        "000webhostapp.com",
+        "weebly.com",
+        "blogspot.com",
+    }
+)
+FREE_HOST_SUSPICIOUS_SUBDOMAIN_TOKENS = CREDENTIAL_KEYWORDS | frozenset(
+    {
+        "gov",
+        "govt",
+        "ingov",
+        "modgov",
+        "incometax",
+        "tax",
+        "official",
+        "portal",
+        "helpdesk",
+        "support",
+        "alert",
+        "admin",
+        "account",
+        "bank",
+        "upi",
+    }
+)
 
 # Homoglyph substitution maps (two variants for '1': 'i' and 'l')
 _HOMOGLYPH_BASE = str.maketrans(
@@ -516,6 +554,7 @@ def _detect_brand_impersonation(
     brands: list[BrandEntry],
     official_domains: set[str],
     has_credential_context: bool,
+    has_risky_path_context: bool = False,
 ) -> tuple[bool, bool, int, list[str], str | None]:
     """Check verified official domain status and Indian brand impersonation.
 
@@ -635,14 +674,15 @@ def _detect_brand_impersonation(
             continue
 
         # 4) Brand alias in path ONLY when corroborated by credential/phishing keywords
-        if has_credential_context:
+        # or risky structural signals (e.g., suspicious TLD, plain HTTP, '@')
+        if has_credential_context or has_risky_path_context:
             for alias in brand.aliases:
                 if len(alias) >= 3 and alias in path_tokens:
                     is_impersonation = True
                     matched_brand = brand.name
                     score = max(score, 30)
                     reasons.append(
-                        f"Indian brand reference '{alias}' ({brand.name}) in path with credential keywords on non-official domain"
+                        f"Indian brand reference '{alias}' ({brand.name}) in path with risky context on non-official domain"
                     )
                     break
 
@@ -803,7 +843,7 @@ class RuleEngine:
         matched_cred_keywords = sorted(set(host_cred_keywords) | set(path_cred_keywords))
         has_credential_keywords = len(matched_cred_keywords) > 0
 
-        # --- Rule 4: Indian Brand Impersonation (High Priority) ---
+        # --- Rule 4: Brand Impersonation (High Priority) ---
         is_official = False
         brand_impersonation = False
         matched_brand: str | None = None
@@ -823,6 +863,7 @@ class RuleEngine:
                 brands=self.brands,
                 official_domains=self.official_domains,
                 has_credential_context=has_credential_keywords,
+                has_risky_path_context=(suspicious_tld or unencrypted_http or has_at_symbol),
             )
             score += brand_score
             reasons.extend(brand_reasons)
@@ -834,6 +875,55 @@ class RuleEngine:
             and bool(registered_domain)
             and registered_domain.lower().rstrip(".") in self.trusted_domains
         )
+
+        # Non-government '.gov' lure rule (hostname tokens on non-.gov/.gov.in/.nic.in domains)
+        is_gov_suffix = (
+            suffix in ("gov", "gov.in", "nic.in", "mil.in")
+            or suffix.endswith(".gov")
+            or suffix.endswith(".gov.in")
+            or suffix.endswith(".nic.in")
+        )
+        non_gov_lure = False
+        if (
+            not is_ip
+            and shortlink_status != "unknown"
+            and not is_gov_suffix
+            and not is_official
+            and not is_trusted_global
+            and not brand_impersonation
+        ):
+            host_tok_set = set(host_tokens)
+            domain_compact = re.sub(r"[^a-z0-9]", "", f"{subdomain}{domain_label}".lower())
+            matched_gov_tok = sorted(host_tok_set & GOV_LURE_EXACT_TOKENS)
+            if not matched_gov_tok:
+                matched_gov_tok = [
+                    frag for frag in GOV_LURE_COMPOUND_FRAGMENTS if frag in domain_compact
+                ]
+            if matched_gov_tok:
+                non_gov_lure = True
+                score += 25
+                reasons.append(
+                    f"government-lure token(s) ({', '.join(matched_gov_tok[:3])}) "
+                    f"on non-government domain '{registered_domain}'"
+                )
+
+        # High-abuse free-hosting parent domain combined with suspicious subdomain
+        free_host_suspicious = False
+        if (
+            not is_ip
+            and shortlink_status != "unknown"
+            and registered_domain in FREE_HOST_DOMAINS
+            and subdomain
+        ):
+            sub_tok_set = set(_tokenize(subdomain))
+            matched_sub_toks = sorted(sub_tok_set & FREE_HOST_SUSPICIOUS_SUBDOMAIN_TOKENS)
+            if matched_sub_toks:
+                free_host_suspicious = True
+                score += 20
+                reasons.append(
+                    f"suspicious subdomain ({', '.join(matched_sub_toks[:3])}) "
+                    f"on free-hosting domain '{registered_domain}'"
+                )
 
         # Severe signals disable benign length/keyword softening and domain guardrails
         has_severe_signal = (
@@ -938,6 +1028,8 @@ class RuleEngine:
                 "has_punycode": has_punycode,
                 "has_open_redirect": has_open_redirect,
                 "has_severe_signal": has_severe_signal,
+                "non_gov_lure": non_gov_lure,
+                "free_host_suspicious": free_host_suspicious,
                 "hyphen_count": hyphen_count,
                 "unusual_port": unusual_port,
                 "unencrypted_http": unencrypted_http,

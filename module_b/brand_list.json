@@ -130,6 +130,20 @@
       "aliases": ["indiapost", "ippbonline"],
       "official_domains": ["indiapost.gov.in", "ippbonline.com"],
       "category": "government"
+    },
+    {
+      "name": "Adobe",
+      "key": "adobe",
+      "aliases": ["adobe", "adobereader", "adobecloud", "acrobat"],
+      "official_domains": ["adobe.com", "acrobat.adobe.com"],
+      "category": "software"
+    },
+    {
+      "name": "Slack",
+      "key": "slack",
+      "aliases": ["slack"],
+      "official_domains": ["slack.com"],
+      "category": "software"
     }
   ]
 }
