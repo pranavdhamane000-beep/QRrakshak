@@ -4,15 +4,15 @@ Subject: Book fair
 Message-ID: <10_safe_qr@demo.example>
 Date: Tue, 29 Dec 2026 10:00:00 +0530
 MIME-Version: 1.0
-Content-Type: multipart/mixed; boundary="===============6295904598366433876=="
+Content-Type: multipart/mixed; boundary="===============3197321773058212611=="
 
---===============6295904598366433876==
+--===============3197321773058212611==
 Content-Type: text/plain; charset="utf-8"
 Content-Transfer-Encoding: 7bit
 
 Scan the QR for event details.
 
---===============6295904598366433876==
+--===============3197321773058212611==
 Content-Type: image/png
 Content-Transfer-Encoding: base64
 Content-Disposition: attachment; filename="qr1.png"
@@ -50,4 +50,4 @@ YUOQsCFI2BB03Bx719xv13OkV89dbz+ve9d1bv/eWrEhSNgQJGwIEjYECRuChA1Bwoag57T9sbvM
 goQNQcKGIGFDkLAhSNgQJGwIEjYECRuChA1BwoYgYUOQsCFI2BAkbAgSNgQJG4KEDUHChiBhQ5Cw
 IUjYECRsCBI2BAkbgoQNQcKGIGHDT89fqpH5mBDvZPAAAAAASUVORK5CYII=
 
---===============6295904598366433876==--
+--===============3197321773058212611==--

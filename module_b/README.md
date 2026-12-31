@@ -157,6 +157,19 @@ result = analyze_url(
 )
 ```
 
+### URL evidence and encoding
+
+- Short links match their offline entry with case-insensitive scheme and host. The code,
+  query, port, user information and fragment must match. Unrecognized links require review.
+- The rules examine path and query keywords after one decoding pass. For length and
+  lexical scoring, only percent-encoded ASCII letters and digits are decoded. Reserved
+  separators stay encoded. The original URL is retained, and unknown short codes stay opaque.
+- A path-only brand mention needs an independent credential keyword. A repeated brand
+  alias cannot corroborate itself. Short brand substitutions such as a digit in place
+  of a letter are checked as whole tokens with credential context.
+- These inference changes leave the fitted model, vectorizer, weights and risk thresholds
+  unchanged. The training report describes the original model evaluation.
+
 ### Fusion Formula & Guardrails
 
 1. **Base Weighted Score:**
@@ -259,7 +272,8 @@ Core contract keys are always present: `email_id`, `user_id`, `url`, `ml_probabi
 .venv\Scripts\python.exe -m pytest -v tests/test_module_b.py
 ```
 
-**Latest run:** `54 passed in 4.34s` (0 failed, 0 skipped, 0 warnings).
+**Latest integrated run** included 59 passing Module B tests. See the
+[pipeline report](../PIPELINE_CHECK.md) for the V2 comparison.
 
 What is verified:
 - `normalize_url_for_ml()` parity (scheme/`www.` stripping, authority lowercasing, path/query/fragment preservation) while `rule_engine.py` continues evaluating the original unstripped URL.
@@ -283,4 +297,4 @@ What is verified:
 2. **Offline Short-Link Map Scope:** Only demo URLs present in `module_b/shortlink_map.json` resolve offline. Any unmapped shortener link cannot be expanded without live network access and is flagged `manual_review: true`.
 3. **Lexical-Only Scope:** Module B performs zero live HTTP fetches, TLS certificate inspection, DOM/HTML analysis, screenshot OCR, or WHOIS age checks. Newly registered clean-looking phishing domains without brand keywords or suspicious TLDs may evade lexical rules.
 4. **Curated Brand Registry:** `brand_list.json` covers 18 major Indian banking, payments, transit, and government entities; additional regional banks or state portals should be appended as deployment expands.
-5. **Cold Start Load Time:** Loading the compressed `joblib` vectorizer and model takes ~5.7 seconds once per process. Integration callers (e.g., `app.py`) should reuse the cached default `URLAnalyzer` via `analyze_url()` rather than re-instantiating per request.
+5. **Cold Start Load Time.** FastAPI awaits `URLAnalyzer.preload()` once per worker at startup. This loads both artifacts and checks a real offline prediction. All URL and email requests reuse that instance. Standalone `analyze_url()` callers still share a lazily loaded default analyzer.

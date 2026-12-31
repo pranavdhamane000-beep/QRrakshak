@@ -1,6 +1,27 @@
-scikit-learn>=1.3
+# QRakshak integrated backend requirements (Modules A + B + C + integration API)
+
+# Shared
+numpy>=1.24
+pandas>=2.0
+
+# Module A - email, QR, UPI and attachment extraction
+zxing-cpp
+opencv-python-headless
+Pillow
+pymupdf
+beautifulsoup4
+qrcode
+
+# Module B - offline URL phishing intelligence (ML + rules)
+scikit-learn==1.9.1
 joblib>=1.3
 tldextract>=5.1
-pandas>=2.0
-numpy>=1.24
+
+# Integration backend API
+fastapi
+uvicorn
+
+# Tests
 pytest>=7.4
+pytest-socket
+httpx

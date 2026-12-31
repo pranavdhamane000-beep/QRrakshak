@@ -24,6 +24,11 @@ Thumbs.db
 .vscode/
 .idea/
 
+# Local merge staging & runtime DBs
+v4_merge/
+data/*.db
+*.db
+
 # Local secrets / env files
 .env
 .env.*

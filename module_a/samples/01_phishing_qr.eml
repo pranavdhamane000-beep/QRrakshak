@@ -4,15 +4,15 @@ Subject: KYC pending
 Message-ID: <01_phishing_qr@demo.example>
 Date: Tue, 29 Dec 2026 10:00:00 +0530
 MIME-Version: 1.0
-Content-Type: multipart/mixed; boundary="===============3494321653891112544=="
+Content-Type: multipart/mixed; boundary="===============0982044203201910950=="
 
---===============3494321653891112544==
+--===============0982044203201910950==
 Content-Type: text/plain; charset="utf-8"
 Content-Transfer-Encoding: 7bit
 
 Your KYC is pending. Scan the QR to continue.
 
---===============3494321653891112544==
+--===============0982044203201910950==
 Content-Type: image/png
 Content-Transfer-Encoding: base64
 Content-Disposition: attachment; filename="qr1.png"
@@ -40,4 +40,4 @@ c4xdzheauqfi6jlUq+0P2f1zt2JAEAYEYUAQBgRhQBAGBGFAOHb5+3j4P1kxIAgDgjAgCAOCMCAI
 A4IwIAgDgjAgCAOCMCAIA4IwIAgDgjAgCAOCMCAIA4IwIAgDgjAgCAOCMCAIA4IwIAgDgjAgCAOC
 MCAIA4Iw4OtP/wABBGpNh30MxAAAAABJRU5ErkJggg==
 
---===============3494321653891112544==--
+--===============0982044203201910950==--

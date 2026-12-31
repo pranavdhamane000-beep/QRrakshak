@@ -4,15 +4,15 @@ Subject: KYC pending
 Message-ID: <14_difficult_qr@demo.example>
 Date: Tue, 29 Dec 2026 10:00:00 +0530
 MIME-Version: 1.0
-Content-Type: multipart/mixed; boundary="===============0518560620447703833=="
+Content-Type: multipart/mixed; boundary="===============5854545287079253129=="
 
---===============0518560620447703833==
+--===============5854545287079253129==
 Content-Type: text/plain; charset="utf-8"
 Content-Transfer-Encoding: 7bit
 
 Scan the QR codes.
 
---===============0518560620447703833==
+--===============5854545287079253129==
 Content-Type: image/png
 Content-Transfer-Encoding: base64
 Content-Disposition: attachment; filename="qr1.png"
@@ -195,7 +195,7 @@ XCCjAAAukFEAABfIKACAC2QUAMAFMgoA4AIZBQBwgYwCALhARgEAXCCjAAAukFEAABfIKACAC2QU
 AMAFMgoA4AIZBQBwgYwCALhARgEAXCCjAAAukFEAABfIKACAC2QUAODPw/8DkB7j6THIjAoAAAAA
 SUVORK5CYII=
 
---===============0518560620447703833==
+--===============5854545287079253129==
 Content-Type: image/png
 Content-Transfer-Encoding: base64
 Content-Disposition: attachment; filename="qr2.png"
@@ -231,7 +231,7 @@ Q5CwIUjYECRsCBI2BAkbgrbtY582h3yza268er69es5cvd/7Oew55G+c2BAkbAgSNgQJG4KEDUHC
 hiBhAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPx8t/8ByzTPQY3LPjQAAAAASUVORK5C
 YII=
 
---===============0518560620447703833==
+--===============5854545287079253129==
 Content-Type: image/png
 Content-Transfer-Encoding: base64
 Content-Disposition: attachment; filename="qr3.png"
@@ -914,4 +914,4 @@ geuJsZ/W0/oD1xNjP62n9QeuJ8Z+Wk/rD1xPjP20ntYfuJ4Y+2k9rT9wPTH203paf+B6Yuyn9bT+
 wPXE2E/raf2B64mxn9bT+gPXE2M/raf1B64nxn5aT+sPXE+M/bSe1h+4nhj7aT2tP3A9MfbTelp/
 4Hpi7Kf1tG7+vPX/Apiusjcp1LOiAAAAAElFTkSuQmCC
 
---===============0518560620447703833==--
+--===============5854545287079253129==--

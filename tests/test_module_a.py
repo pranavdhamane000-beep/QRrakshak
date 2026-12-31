@@ -1,16 +1,14 @@
-"""Run:  python -m pytest --disable-socket
+"""Run from the project root:  python -m pytest --disable-socket
 --disable-socket makes a test fail if any code tries to use the internet.
 """
 from email.message import EmailMessage
-from pathlib import Path
 
 import pymupdf
 import pytest
 
-import make_samples
-from module_a import MAX_EMAIL_BYTES, process_email, process_many
+from module_a import MAX_EMAIL_BYTES, make_samples, process_email, process_many
 
-SAMPLES = Path(__file__).parent / "samples"
+SAMPLES = make_samples.OUT
 make_samples.main()
 
 
@@ -154,8 +152,9 @@ def test_many_emails_skip_duplicate_and_survive_bad_file(tmp_path):
     assert len(out["results"]) == 1
 
 
-def test_email_already_in_database_is_skipped():
+def test_email_already_in_database_is_skipped(monkeypatch):
     known = run("01_phishing_qr")["email_id"]
+    monkeypatch.setattr("module_a.module_a.qr_from_image", lambda data: pytest.fail("decoded a known QR"))
     assert process_many([SAMPLES / "01_phishing_qr.eml"], known_ids=[known])["results"] == []
 
 

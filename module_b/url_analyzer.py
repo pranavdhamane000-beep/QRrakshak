@@ -155,11 +155,19 @@ class URLAnalyzer:
             return None, None, self._load_error
 
         try:
-            self._vectorizer = joblib.load(vec_path)
-            self._model = joblib.load(model_path)
-            if hasattr(self._vectorizer, "get_feature_names_out"):
-                self._feature_names = self._vectorizer.get_feature_names_out()
-            self._load_error = None
+            vec = joblib.load(vec_path)
+            mdl = joblib.load(model_path)
+            if not (hasattr(vec, "transform") and hasattr(mdl, "predict_proba")):
+                self._vectorizer = None
+                self._model = None
+                self._feature_names = None
+                self._load_error = "incompatible model artifact(s)"
+            else:
+                self._vectorizer = vec
+                self._model = mdl
+                if hasattr(self._vectorizer, "get_feature_names_out"):
+                    self._feature_names = self._vectorizer.get_feature_names_out()
+                self._load_error = None
         except Exception as exc:
             self._vectorizer = None
             self._model = None
@@ -167,6 +175,11 @@ class URLAnalyzer:
             self._load_error = f"failed to load model artifacts: {exc}"
         self._loaded = True
         return self._vectorizer, self._model, self._load_error
+
+    def preload(self) -> bool:
+        """Eagerly load and validate model artifacts during API worker startup."""
+        vectorizer, model, _ = self._ensure_model_loaded()
+        return vectorizer is not None and model is not None
 
     def analyze(
         self,

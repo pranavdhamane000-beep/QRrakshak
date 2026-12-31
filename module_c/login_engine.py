@@ -41,6 +41,13 @@ def _clean_str(value: Any) -> Optional[str]:
     return text if text else None
 
 
+def _positive_vpn_hint(value: Any) -> bool:
+    """Only explicit affirmative values from CSV or JSON indicate VPN use."""
+    if isinstance(value, str):
+        return value.strip().lower() in {"true", "1", "yes", "on", "y", "t"}
+    return isinstance(value, (bool, int, float)) and value == 1
+
+
 def _clean_int(value: Any) -> Optional[int]:
     if is_missing(value) or isinstance(value, bool):
         return None
@@ -81,7 +88,7 @@ def analyze_login_event(
         else build_user_baselines(history_df, min_logins=min_logins, assume_utc=assume_utc)
     )
 
-    event_id = _clean_str(login_event.get("login_id") or login_event.get("event_id"))
+    event_id = _clean_str(login_event.get("login_id")) or _clean_str(login_event.get("event_id"))
     user_id = _clean_str(login_event.get("user_id"))
     raw_timestamp = login_event.get("timestamp")
     parsed_ts = parse_utc_timestamp(raw_timestamp, assume_utc=assume_utc)
@@ -180,10 +187,9 @@ def analyze_login_event(
                     distance_km = round(distance_km, 2)
 
     # VPN-related location change review safeguard (advisory only, not definitive VPN detection)
-    vpn_hint = bool(
-        login_event.get("is_vpn")
-        or login_event.get("vpn_suspected")
-        or login_event.get("proxy_or_vpn")
+    vpn_hint = any(
+        _positive_vpn_hint(login_event.get(field))
+        for field in ("is_vpn", "vpn_suspected", "proxy_or_vpn")
     )
     known_location_changed = bool(
         has_sufficient_baseline

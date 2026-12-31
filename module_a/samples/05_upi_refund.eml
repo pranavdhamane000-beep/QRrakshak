@@ -4,15 +4,15 @@ Subject: Refund ready
 Message-ID: <05_upi_refund@demo.example>
 Date: Tue, 29 Dec 2026 10:00:00 +0530
 MIME-Version: 1.0
-Content-Type: multipart/mixed; boundary="===============6290682748420567393=="
+Content-Type: multipart/mixed; boundary="===============1722104057428605872=="
 
---===============6290682748420567393==
+--===============1722104057428605872==
 Content-Type: text/plain; charset="utf-8"
 Content-Transfer-Encoding: 7bit
 
 Scan to receive your refund.
 
---===============6290682748420567393==
+--===============1722104057428605872==
 Content-Type: image/png
 Content-Transfer-Encoding: base64
 Content-Disposition: attachment; filename="qr1.png"
@@ -55,4 +55,4 @@ wgFkwgFkwgHMm+MA3seKA8iEA8iEA8iEA8iEA8iEA8iEA8iEA8iEA8iEA8iEA8iEA8iEA8iEA8iE
 A8iEA8iEA8iEA8iEA8iEA8iEA8iEA8iEA8iEA8iEA8iEA8iEA8iEA8iEA8iEA8iEA/ip/gUY1KH1
 +zvXtAAAAABJRU5ErkJggg==
 
---===============6290682748420567393==--
+--===============1722104057428605872==--

@@ -4,15 +4,15 @@ Subject: Invoice
 Message-ID: <04_js_attachment@demo.example>
 Date: Tue, 29 Dec 2026 10:00:00 +0530
 MIME-Version: 1.0
-Content-Type: multipart/mixed; boundary="===============9139410695626958582=="
+Content-Type: multipart/mixed; boundary="===============6159117823261912047=="
 
---===============9139410695626958582==
+--===============6159117823261912047==
 Content-Type: text/plain; charset="utf-8"
 Content-Transfer-Encoding: 7bit
 
 Invoice attached.
 
---===============9139410695626958582==
+--===============6159117823261912047==
 Content-Type: text/javascript
 Content-Transfer-Encoding: base64
 Content-Disposition: attachment; filename="invoice.js"
@@ -20,4 +20,4 @@ MIME-Version: 1.0
 
 Ly8gaGFybWxlc3MgZGVtbyBmaWxlCnZhciBub3RlID0gJ2hlbGxvJzs=
 
---===============9139410695626958582==--
+--===============6159117823261912047==--

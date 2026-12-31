@@ -101,7 +101,8 @@ All datasets are 100% synthetic (`@example.com`, RFC 5737 test IPs, no real PII 
 
 ## 7. Input and Output Schemas
 ### Login Event Input (dict / CSV row)
-- `login_id` (or `event_id`), `user_id`, `timestamp` (UTC/offset ISO-8601), `latitude`, `longitude`, `device_id`, `ip_address`, `mfa_attempts`, optional `is_vpn` / `timezone_ambiguous`.
+- `login_id` (or `event_id`), `user_id`, `timestamp` (UTC/offset ISO-8601), `latitude`, `longitude`, `device_id`, `ip_address`, `mfa_attempts`, optional `is_vpn`, `vpn_suspected`, `proxy_or_vpn` and `timezone_ambiguous`.
+- Any VPN field can supply a positive hint with Boolean `true`, numeric `1`, or the strings `true`, `1`, `yes`, `on`, `y` or `t`. String matching ignores case and surrounding whitespace. False, missing and unrecognized values supply no hint. A known device changing location can independently trigger a review.
 
 ### `analyze_login_event()` Output
 - `event_id`, `login_id`, `user_id`, `timestamp`, `signals`, `signal_count`, `signal_reasons`, `baseline_status`, `review_flags`, `status` (`"LOGIN ALERT"` | `"NO LOGIN ALERT"`), `evidence`.

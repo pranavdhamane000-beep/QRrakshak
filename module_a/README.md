@@ -7,27 +7,27 @@ It never opens a link and never runs an attachment.
 
 ## Setup
 
-Open a terminal inside the `module_a` folder:
+From the project root (`D:\DT`):
 
 ```
 pip install -r requirements.txt
 ```
 
-## Run
+## Run (from the project root)
 
 | Task | Command |
 |---|---|
-| Create the 19 sample emails | `python make_samples.py` |
-| Run all tests (expect `29 passed`) | `python -m pytest --disable-socket` |
-| Read one email | `python module_a.py samples/01_phishing_qr.eml` |
-| Read all emails in a folder | `python module_a.py samples` |
+| Create the 19 sample emails | `python module_a/make_samples.py` |
+| Run Module A tests (expect `29 passed`) | `python -m pytest tests/test_module_a.py` |
+| Read one email | `python module_a/module_a.py module_a/samples/01_phishing_qr.eml` |
+| Read all emails in a folder | `python module_a/module_a.py module_a/samples` |
 
 ## Use it from another module
 
 ```python
 from module_a import process_email, process_many
 
-data = process_email(open("samples/01_phishing_qr.eml", "rb").read())
+data = process_email(open("module_a/samples/01_phishing_qr.eml", "rb").read())
 print(data["extracted_urls"])
 
 # Many emails. Repeated emails are skipped.

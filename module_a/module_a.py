@@ -143,6 +143,12 @@ def links_from_text(text):
 # ---------- 5. Main function ----------
 def process_email(raw):
     """Input: the bytes of a .eml file. Output: a dictionary for Member 2."""
+    msg, identity = _parse_email(raw)
+    return _extract_email(msg, identity)
+
+
+def _parse_email(raw):
+    """Validate the message and derive its ID before inspecting attachments."""
     if len(raw) > MAX_EMAIL_BYTES:
         raise ValueError("Email is larger than 10 MB")
     msg = message_from_bytes(raw, policy=policy.default)
@@ -152,10 +158,16 @@ def process_email(raw):
 
     message_id = str(msg["Message-ID"] or "").strip() or None
     key = message_id.encode() if message_id else raw
-    out = {
+    return msg, {
         "email_id": "EMAIL-" + hashlib.sha256(key).hexdigest()[:10],
         "message_id": message_id,
         "user_id": people[0],
+    }
+
+
+def _extract_email(msg, identity):
+    out = {
+        **identity,
         "timestamp": None,
         "sender": str(msg["From"] or ""),
         "subject": str(msg["Subject"] or ""),
@@ -175,11 +187,17 @@ def process_email(raw):
         out["needs_review"] = True
         out["review_reasons"].append(reason)
 
+    details_by_url = {}
+
     def add_link(url, source, shown_text=None, file=None):
-        if url not in out["extracted_urls"]:
+        if url not in details_by_url:
+            detail = {"url": url, "source": source, "shown_text": shown_text, "file": file}
+            details_by_url[url] = detail
             out["extracted_urls"].append(url)
-            out["url_details"].append({"url": url, "source": source,
-                                       "shown_text": shown_text, "file": file})
+            out["url_details"].append(detail)
+        elif shown_text and shown_text != details_by_url[url]["shown_text"]:
+            # The plain-text part can list the same destination before its HTML label.
+            details_by_url[url].setdefault("additional_shown_texts", []).append(shown_text)
 
     def add_qr(text, source, file):
         out["qr_payloads"].append(text)
@@ -278,13 +296,13 @@ def process_many(paths, known_ids=()):
     for path in map(Path, paths):
         row = {"file": path.name, "status": "ok", "email_id": None, "error": None}
         try:
-            result = process_email(path.read_bytes())
-            row["email_id"] = result["email_id"]
-            if result["email_id"] in seen:
+            msg, identity = _parse_email(path.read_bytes())
+            row["email_id"] = identity["email_id"]
+            if row["email_id"] in seen:
                 row["status"] = "duplicate"
             else:
-                seen.add(result["email_id"])
-                results.append(result)
+                results.append(_extract_email(msg, identity))
+                seen.add(row["email_id"])
         except Exception as error:  # one bad email must not stop the others
             row["status"], row["error"] = "error", str(error)
         files.append(row)

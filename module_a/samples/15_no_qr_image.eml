@@ -4,15 +4,15 @@ Subject: Campus photo
 Message-ID: <15_no_qr_image@demo.example>
 Date: Tue, 29 Dec 2026 10:00:00 +0530
 MIME-Version: 1.0
-Content-Type: multipart/mixed; boundary="===============8970325197344991884=="
+Content-Type: multipart/mixed; boundary="===============7994268471838197788=="
 
---===============8970325197344991884==
+--===============7994268471838197788==
 Content-Type: text/plain; charset="utf-8"
 Content-Transfer-Encoding: 7bit
 
 Here is the photo from today.
 
---===============8970325197344991884==
+--===============7994268471838197788==
 Content-Type: image/png
 Content-Transfer-Encoding: base64
 Content-Disposition: attachment; filename="qr1.png"
@@ -31,4 +31,4 @@ EyHERAgxEUJMhBATIcRECDERQkyEEBMhxEQIMRFCTIQQEyHERAgxEUJMhBATIcRECDERQkyEEBMh
 xEQIMRFCTIQQEyHERAgxEUJMhBATIcRECDERQkyEEBMhxEQIMRFCTIQQEyHERAjT+u9sA9CCfnke
 AAAAAElFTkSuQmCC
 
---===============8970325197344991884==--
+--===============7994268471838197788==--

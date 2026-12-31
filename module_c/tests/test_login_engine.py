@@ -1,5 +1,7 @@
 import json
 
+import pytest
+
 from module_c.login_engine import analyze_login_event, analyze_login_events
 
 HISTORY_CSV = "sample_data/module_c/normal_logins.csv"
@@ -151,6 +153,29 @@ def test_missing_invalid_fields_and_timezone_ambiguity():
     json.dumps(res)
 
 
+@pytest.mark.parametrize("field", ["is_vpn", "vpn_suspected", "proxy_or_vpn"])
+def test_vpn_flags_require_an_explicit_positive_value(field):
+    # Keep the device and location unchanged to isolate the explicit VPN hint.
+    normal = {
+        "user_id": "asha@example.com",
+        "timestamp": "2026-12-30T09:00:00Z",
+        "latitude": 18.5204,
+        "longitude": 73.8567,
+        "device_id": "DEVICE001",
+        "mfa_attempts": 1,
+        "is_vpn": "False",
+    }
+    negatives = [False, "False", "  fALse ", 0, "0", "no", "off", "", None, float("nan"), "unknown"]
+    positives = [True, "True", "  tRUe ", 1, 1.0, "1", "YES", "on"]
+    events = [{**normal, field: value} for value in negatives + positives]
+    results = analyze_login_events(events, HISTORY_CSV)
+    for value, result in zip(negatives, results):
+        assert result["review_flags"] == [], value
+        assert result["evidence"]["notes"] == [], value
+    for value, result in zip(positives, results[len(negatives):]):
+        assert result["review_flags"] == ["vpn_location_change_review"], value
+
+
 def test_vpn_related_review_flag():
     # Known device + location change triggers advisory VPN review flag without claiming VPN detection
     event = {
@@ -166,6 +191,8 @@ def test_vpn_related_review_flag():
     res = analyze_login_event(event, HISTORY_CSV)
     assert "vpn_location_change_review" in res["review_flags"]
     assert any("not definitive VPN detection" in note for note in res["evidence"]["notes"])
+    changed_location = analyze_login_event({**event, "is_vpn": "False"}, HISTORY_CSV)
+    assert "vpn_location_change_review" in changed_location["review_flags"]
 
 
 def test_analyze_login_events_batch():

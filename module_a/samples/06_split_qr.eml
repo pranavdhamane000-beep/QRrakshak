@@ -4,15 +4,15 @@ Subject: Account locked
 Message-ID: <06_split_qr@demo.example>
 Date: Tue, 29 Dec 2026 10:00:00 +0530
 MIME-Version: 1.0
-Content-Type: multipart/mixed; boundary="===============2908804385234547090=="
+Content-Type: multipart/mixed; boundary="===============5170713644059586831=="
 
---===============2908804385234547090==
+--===============5170713644059586831==
 Content-Type: text/plain; charset="utf-8"
 Content-Transfer-Encoding: 7bit
 
 Scan the QR code to unlock your account.
 
---===============2908804385234547090==
+--===============5170713644059586831==
 Content-Type: image/png
 Content-Transfer-Encoding: base64
 Content-Disposition: attachment; filename="qr1.png"
@@ -36,7 +36,7 @@ c6jG4udttA8c1WUKUgxIMSDFgBQDUgxIz8+AtDIgxYAUA1IMSDEgxYAUA1IMSDEgxYAUA1IMSDEg
 xYAUA1IMSDEgxYAUA1IMSDEgxYAUA1IMSDEgxYAUA1IMSDEgxYAU4+b4C/ajti+vO3ACAAAAAElF
 TkSuQmCC
 
---===============2908804385234547090==
+--===============5170713644059586831==
 Content-Type: image/png
 Content-Transfer-Encoding: base64
 Content-Disposition: attachment; filename="qr2.png"
@@ -60,4 +60,4 @@ P2Nseq7UrnMbJiNEjBAxQsQIESNEjBAxQsZPXo+vfl/3atYZH8TXVIgYIWKEiBEiRogYp93P4GeY
 jBAxQsQIESNEjBAxQsQIESNEjBAxQsQIESNEjBAxQsQIESNEjBAxQsQIESNEjBAxQsQIESNEjBAx
 QsQIESNEjBAxQsT41fEHkm7l7ULlzyUAAAAASUVORK5CYII=
 
---===============2908804385234547090==--
+--===============5170713644059586831==--
