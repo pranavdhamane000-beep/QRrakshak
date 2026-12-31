@@ -42,6 +42,13 @@ RULE_WEIGHT = 0.45
 MEDIUM_THRESHOLD = 0.35
 HIGH_THRESHOLD = 0.70
 
+# Pure-ML MEDIUM calibration: when deterministic rule_score == 0, require stronger ML
+# confidence before escalating an unseen clean HTTPS URL from LOW to MEDIUM.
+PURE_ML_MEDIUM_MIN_PROB = 0.82
+
+# Verified domain guardrail cap (applies only when zero severe rule signals exist)
+VERIFIED_DOMAIN_MAX_RULE_SCORE = 20
+
 # High-confidence brand impersonation floor when rule engine flags a lookalike + credential signals
 BRAND_IMPERSONATION_RULE_FLOOR = 65
 BRAND_IMPERSONATION_FINAL_FLOOR = 0.75
@@ -119,11 +126,13 @@ class URLAnalyzer:
         artifacts_dir: str | Path | None = None,
         brand_list_path: str | Path | None = None,
         shortlink_map_path: str | Path | None = None,
+        trusted_domains_path: str | Path | None = None,
     ) -> None:
         self.artifacts_dir = Path(artifacts_dir) if artifacts_dir is not None else DEFAULT_ARTIFACTS_DIR
         self.rule_engine = RuleEngine(
             brand_list_path=brand_list_path,
             shortlink_map_path=shortlink_map_path,
+            trusted_domains_path=trusted_domains_path,
         )
         self._vectorizer: Any = None
         self._model: Any = None
@@ -174,7 +183,7 @@ class URLAnalyzer:
             return {
                 "email_id": email_id,
                 "user_id": normalized_user,
-                "url": url if isinstance(url, str) else None,
+                "url": url.strip() if isinstance(url, str) else None,
                 "resolved_url": None,
                 "ml_probability": None,
                 "rule_score": None,
@@ -252,14 +261,24 @@ class URLAnalyzer:
         final_score = round(max(0.0, min(1.0, final_score)), 4)
         risk_level = _score_to_risk_level(final_score)
 
-        # Guardrail B: Verified official Indian brand domain (no '@', no punycode, low rule score)
+        has_severe_signal = (
+            bool(rule_res.signals.get("has_severe_signal"))
+            or bool(rule_res.signals.get("unencrypted_http"))
+            or bool(rule_res.signals.get("has_at_symbol"))
+            or bool(rule_res.signals.get("has_punycode"))
+            or bool(rule_res.signals.get("is_ip_host"))
+            or bool(rule_res.signals.get("suspicious_tld"))
+            or bool(rule_res.signals.get("unusual_port"))
+            or bool(rule_res.signals.get("has_open_redirect"))
+        )
+
+        # Guardrail B: Verified official Indian brand domain (zero severe signals, low rule score)
         # Raw ml_probability is preserved verbatim for auditability; risk_level is capped at LOW
-        # because UCI PhiUSIIL's raw-URL model can over-score legitimate deep-path/non-www URLs.
+        # because lexical ML can over-score legitimate deep-path/login URLs.
         if (
             rule_res.signals.get("is_official_brand_domain")
-            and not rule_res.signals.get("has_at_symbol")
-            and not rule_res.signals.get("has_punycode")
-            and rule_res.rule_score <= 10
+            and not has_severe_signal
+            and rule_res.rule_score <= VERIFIED_DOMAIN_MAX_RULE_SCORE
             and rule_res.shortlink_status != "unknown"
             and risk_level != "LOW"
         ):
@@ -267,6 +286,33 @@ class URLAnalyzer:
             reasons.append(
                 "risk guardrail applied: verified official domain in brand_list.json "
                 "(raw ml_probability preserved; risk capped at LOW)"
+            )
+        # Guardrail B2: Verified global trusted domain (exact registered-domain match, zero severe signals)
+        elif (
+            rule_res.signals.get("is_trusted_global_domain")
+            and not has_severe_signal
+            and not rule_res.signals.get("brand_impersonation")
+            and rule_res.rule_score <= VERIFIED_DOMAIN_MAX_RULE_SCORE
+            and rule_res.shortlink_status != "unknown"
+            and risk_level != "LOW"
+        ):
+            risk_level = "LOW"
+            reasons.append(
+                "risk guardrail applied: verified trusted domain in trusted_domains.json "
+                "(raw ml_probability preserved; risk capped at LOW)"
+            )
+
+        # Pure-ML calibration: avoid MEDIUM false positives when rule_score == 0 and ML is moderate
+        if (
+            rule_res.rule_score == 0
+            and rule_res.shortlink_status != "unknown"
+            and risk_level == "MEDIUM"
+            and ml_probability < PURE_ML_MEDIUM_MIN_PROB
+        ):
+            risk_level = "LOW"
+            reasons.append(
+                "risk calibration applied: rule_score == 0 with ml_probability "
+                f"{ml_probability:.4f} < {PURE_ML_MEDIUM_MIN_PROB:.2f} (kept LOW)"
             )
 
         # Guardrail C: Unknown short links must NEVER be marked LOW/safe
@@ -313,6 +359,7 @@ def analyze_url(
     artifacts_dir: str | Path | None = None,
     brand_list_path: str | Path | None = None,
     shortlink_map_path: str | Path | None = None,
+    trusted_domains_path: str | Path | None = None,
 ) -> dict[str, Any]:
     """Analyze a URL offline and return the frozen QRakshak Module B JSON contract.
 
@@ -323,11 +370,18 @@ def analyze_url(
         artifacts_dir: Optional override directory for model artifacts (testing).
         brand_list_path: Optional override path for brand_list.json (testing).
         shortlink_map_path: Optional override path for shortlink_map.json (testing).
+        trusted_domains_path: Optional override path for trusted_domains.json (testing).
     """
-    if artifacts_dir is None and brand_list_path is None and shortlink_map_path is None:
+    if (
+        artifacts_dir is None
+        and brand_list_path is None
+        and shortlink_map_path is None
+        and trusted_domains_path is None
+    ):
         return _get_default_analyzer().analyze(url=url, email_id=email_id, user_id=user_id)
     return URLAnalyzer(
         artifacts_dir=artifacts_dir,
         brand_list_path=brand_list_path,
         shortlink_map_path=shortlink_map_path,
+        trusted_domains_path=trusted_domains_path,
     ).analyze(url=url, email_id=email_id, user_id=user_id)

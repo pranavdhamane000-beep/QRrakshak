@@ -1,0 +1,42 @@
+{
+  "metadata": {
+    "description": "Curated offline registry of major verified global domains for QRakshak Module B.",
+    "last_updated": "2026-12-31",
+    "notes": "All matching uses strict exact registered-domain comparison via offline tldextract (suffix_list_urls=(), cache_dir=None). Never uses substring matching. Guardrail applies only when zero severe rule signals are present."
+  },
+  "trusted_domains": [
+    "chatgpt.com",
+    "openai.com",
+    "google.com",
+    "github.com",
+    "gitlab.com",
+    "microsoft.com",
+    "apple.com",
+    "wikipedia.org",
+    "wikimedia.org",
+    "stackoverflow.com",
+    "stackexchange.com",
+    "youtube.com",
+    "linkedin.com",
+    "amazon.com",
+    "amazon.in",
+    "python.org",
+    "pypi.org",
+    "mozilla.org",
+    "arxiv.org",
+    "cloudflare.com",
+    "npmjs.com",
+    "notion.so",
+    "slack.com",
+    "zoom.us",
+    "dropbox.com",
+    "adobe.com",
+    "huggingface.co",
+    "kaggle.com",
+    "scikit-learn.org",
+    "pydata.org",
+    "mygov.in",
+    "rbi.org.in",
+    "uci.edu"
+  ]
+}

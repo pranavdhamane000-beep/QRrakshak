@@ -14,13 +14,14 @@ import re
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
-from urllib.parse import urlsplit
+from urllib.parse import parse_qsl, unquote, urlsplit
 
 import tldextract
 
 MODULE_DIR = Path(__file__).resolve().parent
 DEFAULT_BRAND_LIST_PATH = MODULE_DIR / "brand_list.json"
 DEFAULT_SHORTLINK_MAP_PATH = MODULE_DIR / "shortlink_map.json"
+DEFAULT_TRUSTED_DOMAINS_PATH = MODULE_DIR / "trusted_domains.json"
 
 # Strictly offline TLD extractor: never downloads PSL updates, never writes cache.
 OFFLINE_TLD_EXTRACTOR = tldextract.TLDExtract(
@@ -130,6 +131,26 @@ PHISHING_CONTEXT_TOKENS = CREDENTIAL_KEYWORDS | frozenset(
 
 CONTROL_CHARS_RE = re.compile(r"[\x00-\x1f\x7f]")
 TOKEN_SPLIT_RE = re.compile(r"[^a-z0-9]+")
+
+# Query parameter names commonly abused for open redirects
+REDIRECT_PARAM_NAMES = frozenset(
+    {
+        "redirect",
+        "redirect_uri",
+        "redirect_url",
+        "next",
+        "url",
+        "goto",
+        "dest",
+        "destination",
+        "return",
+        "return_to",
+        "return_url",
+        "continue",
+        "target",
+        "callback",
+    }
+)
 
 # Generic words / multi-part suffix fragments that must never become brand primary_labels
 GENERIC_PRIMARY_LABELS = frozenset(
@@ -404,6 +425,64 @@ def load_shortlink_map(path: str | Path | None = None) -> tuple[set[str], dict[s
     return shortener_domains, normalized_mappings
 
 
+def load_trusted_domains(path: str | Path | None = None) -> set[str]:
+    """Load curated offline global trusted registered domains from JSON."""
+    target = Path(path) if path is not None else DEFAULT_TRUSTED_DOMAINS_PATH
+    if not target.exists():
+        return set()
+    with target.open("r", encoding="utf-8") as fh:
+        data = json.load(fh)
+    return {
+        d.strip().lower().rstrip(".")
+        for d in data.get("trusted_domains", [])
+        if isinstance(d, str) and d.strip()
+    }
+
+
+def _detect_open_redirect(query: str, registered_domain: str) -> tuple[bool, str | None]:
+    """Detect suspicious external open-redirect targets in URL query parameters.
+
+    Relative paths/tokens (e.g., ``redirect=dashboard_summary_view``) are ignored.
+    Only absolute external URLs (different registered domain), protocol-relative
+    external URLs (``//evil.example``), or dangerous schemes (``javascript:``,
+    ``data:``) trigger this signal.
+    """
+    if not query:
+        return (False, None)
+    host_reg = registered_domain.lower().rstrip(".")
+    for key, raw_val in parse_qsl(query, keep_blank_values=False):
+        if key.strip().lower() not in REDIRECT_PARAM_NAMES:
+            continue
+        val = unquote(raw_val).strip()
+        if not val:
+            continue
+        low_val = val.lower()
+        if low_val.startswith(("javascript:", "data:", "vbscript:")):
+            return (True, f"open-redirect parameter '{key}' uses dangerous scheme")
+        candidate = f"https:{val}" if val.startswith("//") else val
+        if low_val.startswith(("http://", "https://", "//")):
+            try:
+                parsed_target = urlsplit(candidate)
+            except ValueError:
+                continue
+            target_host = (parsed_target.hostname or "").lower().rstrip(".")
+            if not target_host:
+                continue
+            is_ip_target, _, _ = detect_ip_host(target_host)
+            if is_ip_target:
+                return (
+                    True,
+                    f"open-redirect parameter '{key}' targets raw IP '{target_host}'",
+                )
+            _, _, _, target_reg = extract_domain_parts(target_host)
+            if target_reg and target_reg != host_reg:
+                return (
+                    True,
+                    f"open-redirect parameter '{key}' targets external domain '{target_reg}'",
+                )
+    return (False, None)
+
+
 def _lookup_shortlink(url: str, parsed: Any, mappings: dict[str, str]) -> str | None:
     lower = url.strip().lower()
     if lower in mappings:
@@ -577,9 +656,11 @@ class RuleEngine:
         self,
         brand_list_path: str | Path | None = None,
         shortlink_map_path: str | Path | None = None,
+        trusted_domains_path: str | Path | None = None,
     ) -> None:
         self.brands, self.official_domains = load_brand_list(brand_list_path)
         self.shortener_domains, self.shortlink_map = load_shortlink_map(shortlink_map_path)
+        self.trusted_domains = load_trusted_domains(trusted_domains_path)
 
     def evaluate(self, url: str) -> RuleResult:
         """Evaluate a validated URL against all offline security rules."""
@@ -682,6 +763,13 @@ class RuleEngine:
                 score += 22
                 reasons.append(f"suspicious top-level domain '.{top_tld}'")
 
+        has_open_redirect, redirect_reason = _detect_open_redirect(
+            target_parsed.query, registered_domain
+        )
+        if has_open_redirect and redirect_reason:
+            score += 25
+            reasons.append(redirect_reason)
+
         subdomain_labels = [lbl for lbl in subdomain.split(".") if lbl] if subdomain else []
         # Ignore single 'www' when assessing excessive depth
         effective_subdomains = [lbl for lbl in subdomain_labels if lbl != "www"]
@@ -693,24 +781,26 @@ class RuleEngine:
             score += 18
             reasons.append(f"elevated subdomain depth ({len(effective_subdomains)} levels)")
 
-        url_length = len(target_url)
-        if url_length >= 120:
-            score += 20
-            reasons.append(f"excessively long URL ({url_length} chars)")
-        elif url_length >= 75:
-            score += 10
-            reasons.append(f"long URL ({url_length} chars)")
-
-        hyphen_count = domain_label.count("-") if not is_ip else 0
+        # Scope hyphen count strictly to hostname (subdomain + registered domain label),
+        # never path/query strings (prevents false positives on UUIDs and slugs).
+        host_for_hyphens = (
+            f"{subdomain}.{domain_label}".strip(".") if not is_ip else ""
+        )
+        hyphen_count = host_for_hyphens.count("-") if host_for_hyphens else 0
         if hyphen_count >= 3:
             score += 18
-            reasons.append(f"many hyphens in domain label ({hyphen_count})")
+            reasons.append(f"many hyphens in hostname ({hyphen_count})")
         elif hyphen_count == 2:
             score += 10
-            reasons.append(f"multiple hyphens in domain label ({hyphen_count})")
+            reasons.append(f"multiple hyphens in hostname ({hyphen_count})")
 
-        # Token-based credential keyword matching
-        matched_cred_keywords = sorted(set(full_tokens) & CREDENTIAL_KEYWORDS)
+        # Token-based credential keyword matching (host/subdomain vs path/query)
+        host_tokens = _tokenize(f"{subdomain} {domain_label}") if not is_ip else []
+        host_cred_keywords = sorted(set(host_tokens) & CREDENTIAL_KEYWORDS)
+        path_cred_keywords = sorted(
+            (set(path_query_tokens) & CREDENTIAL_KEYWORDS) - set(host_cred_keywords)
+        )
+        matched_cred_keywords = sorted(set(host_cred_keywords) | set(path_cred_keywords))
         has_credential_keywords = len(matched_cred_keywords) > 0
 
         # --- Rule 4: Indian Brand Impersonation (High Priority) ---
@@ -737,23 +827,70 @@ class RuleEngine:
             score += brand_score
             reasons.extend(brand_reasons)
 
-        # Credential keyword scoring (never over-penalize verified official brand domains)
+        # Strict exact registered-domain check for curated offline global trusted domains
+        is_trusted_global = (
+            not is_ip
+            and shortlink_status != "unknown"
+            and bool(registered_domain)
+            and registered_domain.lower().rstrip(".") in self.trusted_domains
+        )
+
+        # Severe signals disable benign length/keyword softening and domain guardrails
+        has_severe_signal = (
+            unencrypted_http
+            or has_at_symbol
+            or has_punycode
+            or is_ip
+            or suspicious_tld
+            or unusual_port
+            or has_open_redirect
+        )
+        is_clean_https = (
+            scheme == "https" and not has_severe_signal and not brand_impersonation
+        )
+
+        # Soften/suppress URL length penalties on clean HTTPS URLs
+        url_length = len(target_url)
+        if is_clean_https:
+            if url_length >= 120:
+                score += 5
+                reasons.append(f"long HTTPS URL ({url_length} chars)")
+        else:
+            if url_length >= 120:
+                score += 20
+                reasons.append(f"excessively long URL ({url_length} chars)")
+            elif url_length >= 75:
+                score += 10
+                reasons.append(f"long URL ({url_length} chars)")
+
+        # Context-aware credential keyword scoring
         if has_credential_keywords:
             kw_preview = ", ".join(matched_cred_keywords[:4])
-            if is_official:
+            if is_official and not has_severe_signal:
                 # Official brand login pages legitimately contain words like 'login'
-                score = min(score, 10)
+                score = min(score, 5)
                 score += 5
                 reasons.append(
                     f"credential-related keyword on verified official domain ({kw_preview})"
                 )
-            else:
+            elif (
+                bool(host_cred_keywords)
+                or has_severe_signal
+                or brand_impersonation
+            ):
                 kw_score = min(30, 12 + (len(matched_cred_keywords) - 1) * 6)
                 score += kw_score
                 reasons.append(f"credential-related keyword(s): {kw_preview}")
                 if unencrypted_http:
                     score += 10
                     reasons.append("credential-related keyword(s) over unencrypted HTTP")
+            else:
+                # Path/query-only credential keyword(s) on a clean HTTPS domain
+                kw_score = min(5, 3 + (len(path_cred_keywords) - 1))
+                score += kw_score
+                reasons.append(
+                    f"credential-related keyword(s) in path/query on clean HTTPS domain: {kw_preview}"
+                )
 
         # IP-host escalation combinations (IP alone is NOT proof of phishing)
         if is_ip:
@@ -771,9 +908,9 @@ class RuleEngine:
         if shortlink_status == "unknown":
             score = max(score, 50)
 
-        # Cap verified official brand domains without '@' trick to avoid false positives
-        if is_official and not has_at_symbol and not has_punycode:
-            score = min(score, 20)
+        # Cap verified official brand domains with zero severe signals at <= 10
+        if is_official and not has_severe_signal:
+            score = min(score, 10)
 
         rule_score = int(max(0, min(100, round(score))))
 
@@ -793,16 +930,22 @@ class RuleEngine:
                 "is_ip_host": is_ip,
                 "ip_version": ip_version,
                 "is_official_brand_domain": is_official,
+                "is_trusted_global_domain": is_trusted_global,
                 "brand_impersonation": brand_impersonation,
                 "matched_brand": matched_brand,
                 "suspicious_tld": suspicious_tld,
                 "has_at_symbol": has_at_symbol,
                 "has_punycode": has_punycode,
+                "has_open_redirect": has_open_redirect,
+                "has_severe_signal": has_severe_signal,
+                "hyphen_count": hyphen_count,
                 "unusual_port": unusual_port,
                 "unencrypted_http": unencrypted_http,
                 "excessive_subdomains": excessive_subdomains,
                 "url_length": url_length,
                 "credential_keywords": matched_cred_keywords,
+                "host_credential_keywords": host_cred_keywords,
+                "path_credential_keywords": path_cred_keywords,
                 "is_shortlink": is_shortlink,
                 "shortlink_status": shortlink_status,
             },
@@ -824,11 +967,17 @@ def evaluate_url_rules(
     *,
     brand_list_path: str | Path | None = None,
     shortlink_map_path: str | Path | None = None,
+    trusted_domains_path: str | Path | None = None,
 ) -> RuleResult:
     """Convenience function to evaluate a URL with the offline rule engine."""
-    if brand_list_path is None and shortlink_map_path is None:
+    if (
+        brand_list_path is None
+        and shortlink_map_path is None
+        and trusted_domains_path is None
+    ):
         return get_default_rule_engine().evaluate(url)
     return RuleEngine(
         brand_list_path=brand_list_path,
         shortlink_map_path=shortlink_map_path,
+        trusted_domains_path=trusted_domains_path,
     ).evaluate(url)

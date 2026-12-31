@@ -135,6 +135,11 @@ class TestOfflineAndValidation:
             "   \t\n ",
             "http://",
             "https://",
+            "chrome://settings",
+            "  chrome://settings  ",
+            "chrome-extension://abcdef123456/popup.html",
+            "about:blank",
+            "file:///etc/passwd",
             "javascript:alert(1)",
             "ftp://example.com/file",
             "not a valid url",
@@ -156,6 +161,21 @@ class TestOfflineAndValidation:
         assert result["error"] is not None
         assert isinstance(result["reasons"], list) and len(result["reasons"]) >= 1
         _assert_valid_iso_utc(result["timestamp"])
+
+    def test_works_from_arbitrary_working_directory(
+        self, block_network: None, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+    ) -> None:
+        monkeypatch.chdir(tmp_path)
+        res = evaluate_url_rules("https://retail.onlinesbi.sbi/retail/login.htm")
+        assert res.signals["is_official_brand_domain"] is True
+        if _artifacts_present():
+            out = analyze_url(
+                "https://chatgpt.com/c/6789abcd-1234-5678-90ab-cdef12345678?model=gpt-4o",
+                email_id="CWD001",
+                user_id="user@example.com",
+            )
+            assert out["error"] is None
+            assert out["risk_level"] == "LOW"
 
     def test_missing_model_artifact_returns_none_ml_probability(
         self, block_network: None, tmp_path: Path
@@ -307,6 +327,69 @@ class TestRuleEngine:
         assert ok is False and err is not None
         ok2, _, _, err2 = parse_and_validate_url("https://example.com/has space")
         assert ok2 is False and err2 is not None
+
+    def test_hyphen_scoping_ignores_path_uuid_and_counts_hostname(
+        self, block_network: None
+    ) -> None:
+        uuid_url = "https://chatgpt.com/c/6789abcd-1234-5678-90ab-cdef12345678?model=gpt-4o"
+        uuid_res = evaluate_url_rules(uuid_url)
+        assert uuid_res.signals["hyphen_count"] == 0
+        assert uuid_res.rule_score == 0
+
+        host_res = evaluate_url_rules("https://a-b.c-d.example.com/home")
+        assert host_res.signals["hyphen_count"] == 2
+        assert host_res.rule_score >= 10
+
+    def test_clean_https_length_and_path_keyword_softening(
+        self, block_network: None
+    ) -> None:
+        long_clean = (
+            "https://example.org/docs/guide/getting-started/overview/"
+            "reference/sections/part-one?utm_source=portal"
+        )
+        assert len(long_clean) >= 90
+        clean_res = evaluate_url_rules(long_clean)
+        assert clean_res.rule_score == 0
+
+        path_kw_res = evaluate_url_rules(
+            "https://example.org/help/security/login?ref=docs"
+        )
+        assert path_kw_res.signals["host_credential_keywords"] == []
+        assert path_kw_res.rule_score <= 5
+
+        host_kw_res = evaluate_url_rules(
+            "https://login-verify.example.org/account"
+        )
+        assert "login" in host_kw_res.signals["host_credential_keywords"]
+        assert host_kw_res.rule_score == 18
+
+    def test_trusted_global_domain_exact_match_only(self, block_network: None) -> None:
+        ok = evaluate_url_rules(
+            "https://chatgpt.com/c/6789abcd-1234-5678-90ab-cdef12345678?model=gpt-4o"
+        )
+        assert ok.signals["is_trusted_global_domain"] is True
+
+        for spoof in (
+            "https://chatgpt-login-verify.xyz/auth",
+            "https://openai-account-update.com/login",
+            "https://chatgpt.com.evil.xyz/auth",
+            "https://notchatgpt.com/login",
+        ):
+            res = evaluate_url_rules(spoof)
+            assert res.signals["is_trusted_global_domain"] is False, spoof
+
+    def test_open_redirect_disables_official_domain_cap(self, block_network: None) -> None:
+        benign = evaluate_url_rules(
+            "https://retail.onlinesbi.sbi/retail/login.htm?utm_source=portal&redirect=dashboard_summary_view"
+        )
+        assert benign.signals["has_open_redirect"] is False
+        assert benign.rule_score <= 10
+
+        attack = evaluate_url_rules(
+            "https://retail.onlinesbi.sbi/retail/login.htm?redirect=https://evil.xyz/steal"
+        )
+        assert attack.signals["has_open_redirect"] is True
+        assert attack.rule_score >= 40
 
 
 class TestTrainingPipeline:
@@ -500,3 +583,118 @@ class TestAnalyzerWithTrainedArtifacts:
         assert "confusion_matrix" in metrics
         assert "fpr" in metrics
         assert "roc_auc" in metrics
+
+    def test_false_positive_fixes_and_guardrail_regressions(
+        self, block_network: None
+    ) -> None:
+        # 1. Long ChatGPT UUID URL scores LOW (trusted domain guardrail, rule_score == 0)
+        chatgpt = analyze_url(
+            "https://chatgpt.com/c/6789abcd-1234-5678-90ab-cdef12345678?model=gpt-4o",
+            email_id="FP-001",
+            user_id="user@example.com",
+        )
+        assert chatgpt["error"] is None
+        assert chatgpt["rule_score"] == 0
+        assert chatgpt["risk_level"] == "LOW"
+        assert any("trusted_domains.json" in r for r in chatgpt["reasons"])
+
+        # 2. MyGov campaign URL scores LOW
+        mygov = analyze_url(
+            "https://www.mygov.in/campaigns/cyber-swachhta-kendra/",
+            email_id="FP-002",
+            user_id="user@example.com",
+        )
+        assert mygov["error"] is None
+        assert mygov["rule_score"] == 0
+        assert mygov["risk_level"] == "LOW"
+
+        # 3. Official Indian bank long /login URL hits Guardrail B and stays LOW
+        sbi = analyze_url(
+            "https://retail.onlinesbi.sbi/retail/login.htm?utm_source=portal&redirect=dashboard_summary_view",
+            email_id="FP-003",
+            user_id="user@example.com",
+        )
+        assert sbi["error"] is None
+        assert sbi["rule_score"] <= 10
+        assert sbi["risk_level"] == "LOW"
+        assert any("brand_list.json" in r for r in sbi["reasons"])
+
+        # 4. Official Indian bank with external open redirect MUST escalate to HIGH
+        sbi_redirect = analyze_url(
+            "https://retail.onlinesbi.sbi/retail/login.htm?redirect=https://evil.xyz/steal",
+            email_id="FP-004",
+            user_id="user@example.com",
+        )
+        assert sbi_redirect["error"] is None
+        assert sbi_redirect["risk_level"] == "HIGH"
+
+        # 5. Global & Indian lookalikes still escalate
+        chatgpt_lookalike = analyze_url(
+            "https://chatgpt-login-verify.xyz/auth",
+            email_id="ATK-001",
+            user_id="user@example.com",
+        )
+        assert chatgpt_lookalike["risk_level"] == "HIGH"
+
+        hdfc_lookalike = analyze_url(
+            "https://www.hdffcbank.com/kyc/update",
+            email_id="ATK-002",
+            user_id="user@example.com",
+        )
+        assert hdfc_lookalike["risk_level"] == "HIGH"
+
+        openai_lookalike = analyze_url(
+            "https://openai-account-update.com/login",
+            email_id="ATK-003",
+            user_id="user@example.com",
+        )
+        assert RISK_ORDER[openai_lookalike["risk_level"]] >= RISK_ORDER["MEDIUM"]
+        assert not any("trusted_domains.json" in r for r in openai_lookalike["reasons"])
+
+    def test_pure_ml_medium_calibration_with_zero_rule_score(
+        self, block_network: None, tmp_path: Path
+    ) -> None:
+        from unittest.mock import MagicMock
+
+        import numpy as np
+
+        from module_b.url_analyzer import URLAnalyzer
+
+        # Create dummy artifact files so existence check passes
+        art_dir = tmp_path / "art"
+        art_dir.mkdir()
+        (art_dir / "vectorizer.joblib").write_bytes(b"")
+        (art_dir / "model.joblib").write_bytes(b"")
+
+        analyzer = URLAnalyzer(artifacts_dir=art_dir)
+        fake_vec = MagicMock()
+        fake_vec.transform.return_value = np.zeros((1, 1))
+        fake_model = MagicMock()
+        fake_model.coef_ = np.zeros((1, 1))
+        analyzer._vectorizer = fake_vec
+        analyzer._model = fake_model
+        analyzer._loaded = True
+        analyzer._load_error = None
+
+        # Moderate pure-ML probability (0.72 -> final 0.396) with rule_score == 0 -> kept LOW
+        fake_model.predict_proba.return_value = np.array([[0.28, 0.72]])
+        low_res = analyzer.analyze(
+            "https://unseenportal.example/docs/page",
+            email_id="CAL-001",
+            user_id="user@example.com",
+        )
+        assert low_res["rule_score"] == 0
+        assert low_res["ml_probability"] == 0.72
+        assert low_res["risk_level"] == "LOW"
+        assert any("PURE_ML" in r or "calibration" in r for r in low_res["reasons"])
+
+        # High pure-ML probability (0.90 -> final 0.495) with rule_score == 0 -> MEDIUM
+        fake_model.predict_proba.return_value = np.array([[0.10, 0.90]])
+        med_res = analyzer.analyze(
+            "https://unseenportal.example/docs/page",
+            email_id="CAL-002",
+            user_id="user@example.com",
+        )
+        assert med_res["rule_score"] == 0
+        assert med_res["ml_probability"] == 0.90
+        assert med_res["risk_level"] == "MEDIUM"
