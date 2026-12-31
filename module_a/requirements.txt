@@ -1,0 +1,9 @@
+zxing-cpp
+opencv-python-headless
+numpy
+Pillow
+pymupdf
+beautifulsoup4
+qrcode
+pytest
+pytest-socket

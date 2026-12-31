@@ -1,0 +1,24 @@
+From: SBI Support <help@sbi-kyc-update.example>
+To: Asha <Asha@demo.example>
+Subject: Verify account
+Message-ID: <07_link_mismatch@demo.example>
+Date: Tue, 29 Dec 2026 10:00:00 +0530
+MIME-Version: 1.0
+Content-Type: multipart/alternative;
+ boundary="===============8938980713044192970=="
+
+--===============8938980713044192970==
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 7bit
+
+Please view this email in HTML.
+
+--===============8938980713044192970==
+Content-Type: text/html; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+MIME-Version: 1.0
+
+<p>Verify here: <a href=3D"http://sbi-kyc-update.example/login?user=3Dasha">h=
+ttps://sbi.co.in</a></p>
+
+--===============8938980713044192970==--

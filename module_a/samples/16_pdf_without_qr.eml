@@ -1,0 +1,37 @@
+From: College Office <office@college.example>
+To: Asha <Asha@demo.example>
+Subject: Holiday list
+Message-ID: <16_pdf_without_qr@demo.example>
+Date: Tue, 29 Dec 2026 10:00:00 +0530
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="===============4546529248422727162=="
+
+--===============4546529248422727162==
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 7bit
+
+The list is attached.
+
+--===============4546529248422727162==
+Content-Type: application/pdf
+Content-Transfer-Encoding: base64
+Content-Disposition: attachment; filename="notice1.pdf"
+MIME-Version: 1.0
+
+JVBERi0xLjcKJcK1wrYKJSBXcml0dGVuIGJ5IE11UERGIDEuMjguMgoKMSAwIG9iago8PC9UeXBl
+L0NhdGFsb2cvUGFnZXMgMiAwIFIvSW5mbzw8L1Byb2R1Y2VyKE11UERGIDEuMjguMik+Pj4+CmVu
+ZG9iagoKMiAwIG9iago8PC9UeXBlL1BhZ2VzL0NvdW50IDEvS2lkc1s0IDAgUl0+PgplbmRvYmoK
+CjMgMCBvYmoKPDwvRm9udDw8L2hlbHYgNSAwIFI+Pj4+CmVuZG9iagoKNCAwIG9iago8PC9UeXBl
+L1BhZ2UvTWVkaWFCb3hbMCAwIDU5NSA4NDJdL1JvdGF0ZSAwL1Jlc291cmNlcyAzIDAgUi9QYXJl
+bnQgMiAwIFIvQ29udGVudHNbNiAwIFJdPj4KZW5kb2JqCgo1IDAgb2JqCjw8L1R5cGUvRm9udC9T
+dWJ0eXBlL1R5cGUxL0Jhc2VGb250L0hlbHZldGljYS9FbmNvZGluZy9XaW5BbnNpRW5jb2Rpbmc+
+PgplbmRvYmoKCjYgMCBvYmoKPDwvTGVuZ3RoIDk2L0ZpbHRlci9GbGF0ZURlY29kZT4+CnN0cmVh
+bQp42hWKsQqAMAwF93xF/sAm1hcFcRBc3IRs4iDS4qCDi99v5ZaDO3podBIOBWFTtqjsN1Vnul4W
+Yc+89rFFxoEOEWKdht+tLmsAkE01xB2CZE3pWo40bD7T5LTQBzeFFkoKZW5kc3RyZWFtCmVuZG9i
+agoKeHJlZgowIDcKMDAwMDAwMDAwMCA2NTUzNSBmIAowMDAwMDAwMDQyIDAwMDAwIG4gCjAwMDAw
+MDAxMjAgMDAwMDAgbiAKMDAwMDAwMDE3MiAwMDAwMCBuIAowMDAwMDAwMjEzIDAwMDAwIG4gCjAw
+MDAwMDAzMjAgMDAwMDAgbiAKMDAwMDAwMDQwOSAwMDAwMCBuIAoKdHJhaWxlcgo8PC9TaXplIDcv
+Um9vdCAxIDAgUi9JRFs8MDk0ODI5QzJCMkMyODJDMkE2QzJBQzUzMzFDMkIyMEY+PEEzM0U0QzAz
+N0RGNDRFMjc3MDYzNTBCMjU2OEQ1OEVEPl0+PgpzdGFydHhyZWYKNTczCiUlRU9GCg==
+
+--===============4546529248422727162==--
